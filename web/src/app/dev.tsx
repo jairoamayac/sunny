@@ -16,6 +16,8 @@ export const LINKS = {
   gaian: "https://developer.gaian.network",
   fystack: "https://docs.fystack.io",
   stellar: "https://stellar.org",
+  mcp: "https://github.com/jairoamayac/sunny/tree/main/mcp",
+  vault: "https://stellar.expert/explorer/testnet/contract/CCQT4COZ6OEVGWDKXB4VJBHIKQAKGLQYMUAGWR4QDXIW3KB7Y7TSUECS",
   treasury: "https://stellar.expert/explorer/testnet/account/GBFOG2T6BYQIN2MDU5BGF7FN5GEFHEVWIGWLCFS5UB4CUQJF4PVC26LY",
 };
 
@@ -49,6 +51,24 @@ curl -X POST $SUNNY/v1/payments -d '{"quoteId":"…"}'
 curl -X POST $SUNNY/v1/payments/$ID/confirm -d '{"txHash":"…"}'
 curl $SUNNY/v1/payments/$ID`,
 };
+
+export function useVault() {
+  const [v, setV] = useState<{ apr: number; tvl: number; util: number } | null>(null);
+  useEffect(() => {
+    fetch("https://sunny-relayer.jairoamayac.workers.dev/vault").then((r) => r.json())
+      .then((j) => setV({ apr: (j.aprBps || j.source.supplyApr * 1e4) / 100, tvl: j.totalAssets, util: j.source.utilization * 100 })).catch(() => {});
+  }, []);
+  return v;
+}
+
+export const MCP_CHAT = [
+  ["you", "Pay this PIX for the office coffee: 000201…6304EC18"],
+  ["tool", "quote_qr → R$25.00 to FULANO DE TAL · 4.79 USDC"],
+  ["agent", "That's R$25 (4.79 USDC) via PIX. Under your $50 limit. Pay it?"],
+  ["you", "Yes"],
+  ["tool", "pay_qr → 3.80 USDC pulled from savings · signed · completed ✓"],
+  ["agent", "Paid. Merchant received R$25 by PIX. Proof on Stellar ↗"],
+] as const;
 
 export function useRates() {
   const [rates, setRates] = useState<{ country: string; currency: string; perUsdc: number }[]>([]);

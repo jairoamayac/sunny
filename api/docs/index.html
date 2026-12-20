@@ -99,7 +99,7 @@ footer{padding:40px 44px;color:var(--dim);font-size:13px;display:flex;justify-co
 <div class="layout">
 <aside id="side">
   <h6>Start</h6>
-  <a href="#intro">Introduction</a><a href="#quickstart">Quickstart</a><a href="#flow">How it settles</a><a href="#auth">Authentication</a><a href="#console">Live console</a>
+  <a href="#intro">Introduction</a><a href="#quickstart">Quickstart</a><a href="#flow">How it settles</a><a href="#auth">Authentication</a><a href="#console">Live console</a><a href="#agents">AI agents (MCP)</a><a href="#vault">SunnyVault yield</a>
   <h6>Endpoints</h6>
   <a href="#keys">Sandbox keys <span class="m post">POST</span></a>
   <a href="#rates">Rates <span class="m get">GET</span></a>
@@ -229,6 +229,47 @@ curl -s $SUNNY/v1/payments/$ID -H <span class="s">"Authorization: Bearer $KEY"</
     <div class="meta" id="meta">ready</div>
     <pre id="out"><span class="c">// response appears here</span></pre>
   </div>
+</section>
+
+<section id="agents">
+  <div>
+    <div class="kicker">AI agents</div><h2>MCP server: agents pay real QR codes</h2>
+    <p><code>@sunny/mcp</code> gives Claude or any MCP agent a Stellar wallet with hard spending limits, on top of this API. The key never leaves the machine running the agent.</p>
+    <table><tr><th>Tool</th><th>Effect</th></tr>
+    <tr><td><code>quote_qr</code></td><td>Price a QR (read-only)</td></tr>
+    <tr><td><code>pay_qr</code></td><td>Quote → limits → top up from SunnyVault if short → sign → submit → confirm → sweep idle USDC back. <code>destructiveHint</code>: clients ask the human.</td></tr>
+    <tr><td><code>wallet_status</code></td><td>Liquid USDC, savings, APR, limits</td></tr>
+    <tr><td><code>save</code> / <code>withdraw_savings</code></td><td>Move USDC in and out of the vault</td></tr>
+    <tr><td><code>payment_status</code> / <code>payment_history</code></td><td>Track with Stellar proofs</td></tr></table>
+    <p>Limits: <code>SUNNY_MAX_PER_PAYMENT</code> (50), <code>SUNNY_MAX_PER_DAY</code> (200), checked before any money moves. <a href="https://github.com/jairoamayac/sunny/tree/main/mcp" target="_blank">Source & setup ↗</a></p>
+  </div>
+  <div class="code"><div class="bar"><span class="ttl">claude_desktop_config.json</span><button class="copy">copy</button></div>
+<pre>{
+  <span class="p">"mcpServers"</span>: {
+    <span class="p">"sunny"</span>: {
+      <span class="p">"command"</span>: <span class="s">"node"</span>,
+      <span class="p">"args"</span>: [<span class="s">"sunny/mcp/dist/index.js"</span>],
+      <span class="p">"env"</span>: {
+        <span class="p">"SUNNY_MAX_PER_PAYMENT"</span>: <span class="s">"50"</span>,
+        <span class="p">"SUNNY_MAX_PER_DAY"</span>: <span class="s">"200"</span>
+      }
+    }
+  }
+}
+
+<span class="c">// "Fund your test wallet, then pay this PIX: 000201…"</span>
+<span class="c">// → pay_qr: 3.80 USDC from savings · completed ✓</span></pre></div>
+</section>
+
+<section id="vault">
+  <div>
+    <div class="kicker">Yield</div><h2>SunnyVault</h2>
+    <div class="ep"><span class="m get">GET</span>sunny-relayer…/vault</div>
+    <p>A Soroban ERC-4626-style vault over Circle USDC (<code>CCQT4COZ…SUECS</code>). Idle balances earn until a payment needs them. The keeper reads Blend v2's USDC reserve on-chain every 5 min, applies Blend's interest model (utilization → borrow × <code>ir_mod</code> → × util × (1 − backstop)) and pays the vault that rate for the elapsed time via <code>harvest</code>.</p>
+    <p>Contract safety: virtual-share offset (no inflation attack), internal accounting (donations can't move the price), checked math, re-auth on every value-moving address, TTL bumps. 6 unit tests.</p>
+    <p style="color:var(--dim);font-size:13px">Testnet: Blend lends a different test USDC than the Circle USDC Gaian settles, so the keeper mirrors the rate from a funded reserve. On mainnet the vault supplies to Blend directly.</p>
+  </div>
+  <div class="code"><div class="bar"><span class="ttl">200 OK · live</span><button class="copy">copy</button></div><pre id="vaultOut"><span class="c">loading…</span></pre></div>
 </section>
 
 <section id="keys">
@@ -423,6 +464,7 @@ const hl=o=>esc(JSON.stringify(o,null,2)).replace(/("(?:\\.|[^"\\])*")(\s*:)?|\b
 $("#base").textContent=location.host;
 // health
 fetch("/v1/health").then(r=>r.json()).then(j=>{$("#dot").className="dot ok";$("#st").textContent="sandbox · operational"}).catch(()=>{$("#dot").className="dot bad";$("#st").textContent="unreachable"});
+fetch("https://sunny-relayer.jairoamayac.workers.dev/vault").then(r=>r.json()).then(j=>$("#vaultOut").innerHTML=hl({vault:j.vault,totalAssets:j.totalAssets,aprBps:j.aprBps,source:{protocol:j.source.protocol,utilization:+j.source.utilization.toFixed(4),supplyApr:+j.source.supplyApr.toFixed(4)}})).catch(()=>{});
 fetch("/v1/rates").then(r=>r.json()).then(j=>$("#ratesOut").innerHTML=hl({settlement:j.settlement,rates:j.rates.slice(0,4).concat(j.rates.length>4?[{"…":(j.rates.length-4)+" more"}]:[])}));
 // tabs + copy
 $$(".code").forEach(c=>c.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{c.querySelectorAll(".tab,.pane").forEach(e=>e.classList.toggle("on",e.dataset.l===t.dataset.l))}));

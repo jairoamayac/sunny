@@ -1,0 +1,24 @@
+{
+  "name": "@sunny/mcp",
+  "version": "0.1.0",
+  "description": "MCP server: let AI agents pay local QR codes (PIX, VietQR, QR Ph) with USDC on Stellar, and keep idle dollars earning in SunnyVault.",
+  "type": "module",
+  "bin": {
+    "sunny-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "smoke": "node test/smoke.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

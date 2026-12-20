@@ -7,6 +7,7 @@ members = [
   "contracts/credit_pool",
   "contracts/tab",
   "contracts/yield_feed",
+  "contracts/sunny_vault",
 ]
 
 [workspace.dependencies]

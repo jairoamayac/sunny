@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n, LANGS } from "@/lib/i18n";
 import { Wordmark } from "@/brand/Logo";
 import { cn } from "@/lib/utils";
-import { LINKS, PROOFS, SNIPPETS, SandboxKey, Code, RateChip, useRates } from "./dev";
+import { LINKS, PROOFS, SNIPPETS, MCP_CHAT, SandboxKey, Code, RateChip, useRates, useVault } from "./dev";
 
 const T = {
   en: {
-    nav: ["How it works", "Developers", "Proof"], docs: "Docs", open: "Get a key",
+    nav: ["How it works", "AI agents", "Developers", "Proof"], docs: "Docs", open: "Get a key",
     kicker: "Stellar payments API · Gaian + Fystack",
     h: ["Pay any local QR", "with dollars."], lead: "Sunny turns a USDC balance on Stellar into PIX, VietQR, QR Ph and more. Your users scan, sign and the shop gets local money in seconds.",
     lead2: "One API. A free sandbox. Real settlement on testnet.",
@@ -17,6 +17,8 @@ const T = {
     howK: "HOW IT WORKS", howH: ["A local payment,", "settled in dollars."],
     steps: [["Quote", "Send the QR text. Sunny parses the EMV code, asks Gaian for the rate and returns the USDC cost.", "POST /v1/quotes"], ["Sign", "You get an unsigned Stellar transaction with the order memo. Your user's wallet signs it, or your Fystack MPC treasury pays it.", "POST /v1/payments"], ["Settle", "Submit and confirm. Gaian sees the USDC on Stellar and pays the merchant through PIX, VietQR or QR Ph.", "POST /v1/payments/:id/confirm"]],
     modesK: "TWO WAYS TO PAY", modes: [["Your users' wallets", "Non-custodial. Works with any Stellar wallet, passkeys or an embedded wallet. Sunny only builds the transaction.", "Live"], ["Your company treasury", "Hold USDC in a Fystack MPC wallet with approval policies. Sunny pays QR orders from it: payroll, suppliers, refunds.", "Sandbox"]],
+    agK: "AI AGENTS · MCP", agH: ["Your agent can now", "pay the real world."], agLead: "Plug Sunny into Claude or any MCP agent. It gets a Stellar wallet with hard spending limits, quotes any local QR, asks before paying, and settles through PIX, VietQR or QR Ph.", agPts: ["Per-payment and daily limits enforced before money moves", "Tops up from savings just in time, sweeps the rest back", "Every payment has a Stellar proof link"], agCta: "Add to your agent",
+    vK: "SUNNYVAULT", vH: "Idle dollars earn while they wait.", vLead: "Balances sit in a Soroban savings vault that tracks Blend's live USDC supply rate, read on-chain every five minutes. Withdrawn the second a QR needs paying.", vApr: "live APR", vTvl: "in the vault", vUtil: "Blend utilization", vNote: "Testnet: Blend lends a different test USDC, so the keeper mirrors its rate. On mainnet the vault supplies to Blend directly.",
     devK: "FOR DEVELOPERS", devH: ["Ship QR payments", "this afternoon."], devLead: "Typed SDK, plain REST, a sandbox that settles for real on Gaian's test network. Create a key and run the example in under five minutes.",
     proofK: "PROOF, NOT SLIDES", proofH: "Paid end to end on testnet.", proofLead: "Each one went QR → quote → signed Stellar tx → Gaian order completed.", treasury: "Fystack MPC treasury on Stellar",
     endH: ["Your users already have", "a QR in front of them."], endCta: "Start building",
@@ -24,7 +26,7 @@ const T = {
     legal: "Testnet only. No real money moves. Built for the Build Your Bridge hackathon.",
   },
   es: {
-    nav: ["Cómo funciona", "Desarrolladores", "Pruebas"], docs: "Docs", open: "Crear llave",
+    nav: ["Cómo funciona", "Agentes IA", "Desarrolladores", "Pruebas"], docs: "Docs", open: "Crear llave",
     kicker: "API de pagos en Stellar · Gaian + Fystack",
     h: ["Paga cualquier QR local", "con dólares."], lead: "Sunny convierte un saldo en USDC sobre Stellar en PIX, VietQR, QR Ph y más. Tus usuarios escanean, firman y el comercio recibe moneda local en segundos.",
     lead2: "Una API. Un sandbox gratis. Liquidación real en testnet.",
@@ -35,6 +37,8 @@ const T = {
     howK: "CÓMO FUNCIONA", howH: ["Un pago local,", "liquidado en dólares."],
     steps: [["Cotiza", "Envía el texto del QR. Sunny lee el código EMV, le pide la tasa a Gaian y devuelve el costo en USDC.", "POST /v1/quotes"], ["Firma", "Recibes una transacción de Stellar sin firmar con el memo de la orden. La firma la wallet de tu usuario, o la paga tu tesorería MPC de Fystack.", "POST /v1/payments"], ["Liquida", "Envía y confirma. Gaian ve el USDC en Stellar y le paga al comercio por PIX, VietQR o QR Ph.", "POST /v1/payments/:id/confirm"]],
     modesK: "DOS FORMAS DE PAGAR", modes: [["Wallets de tus usuarios", "Sin custodia. Funciona con cualquier wallet de Stellar, passkeys o una wallet embebida. Sunny solo arma la transacción.", "En vivo"], ["Tesorería de tu empresa", "Guarda USDC en una wallet MPC de Fystack con políticas de aprobación. Sunny paga órdenes QR desde ahí: nómina, proveedores, reembolsos.", "Sandbox"]],
+    agK: "AGENTES DE IA · MCP", agH: ["Tu agente ya puede", "pagar el mundo real."], agLead: "Conecta Sunny a Claude o a cualquier agente MCP. Recibe una wallet de Stellar con límites de gasto, cotiza cualquier QR local, pregunta antes de pagar y liquida por PIX, VietQR o QR Ph.", agPts: ["Límites por pago y por día que se revisan antes de mover dinero", "Saca de los ahorros justo a tiempo y devuelve el resto", "Cada pago tiene su prueba en Stellar"], agCta: "Agrégalo a tu agente",
+    vK: "SUNNYVAULT", vH: "Los dólares quietos rinden mientras esperan.", vLead: "El saldo espera en una bóveda de ahorro en Soroban que sigue la tasa real de USDC de Blend, leída en la cadena cada cinco minutos. Sale en el segundo en que hay que pagar un QR.", vApr: "APR en vivo", vTvl: "en la bóveda", vUtil: "utilización de Blend", vNote: "Testnet: Blend presta otro USDC de prueba, así que el keeper replica su tasa. En mainnet la bóveda deposita directo en Blend.",
     devK: "PARA DESARROLLADORES", devH: ["Pagos QR en tu app", "esta misma tarde."], devLead: "SDK tipado, REST simple y un sandbox que liquida de verdad en la red de prueba de Gaian. Crea una llave y corre el ejemplo en menos de cinco minutos.",
     proofK: "PRUEBAS, NO DIAPOSITIVAS", proofH: "Pagados de punta a punta en testnet.", proofLead: "Cada uno fue QR → cotización → tx de Stellar firmada → orden de Gaian completada.", treasury: "Tesorería MPC de Fystack en Stellar",
     endH: ["Tus usuarios ya tienen", "un QR enfrente."], endCta: "Empieza a construir",
@@ -62,6 +66,7 @@ export function Landing({ phone }: { phone: ReactNode }) {
   const { lang, setLang } = useI18n();
   const c = lang === "es" || lang === "pt" ? T.es : T.en;
   const rates = useRates();
+  const vault = useVault();
   const [tab, setTab] = useState<"sdk" | "curl">("sdk");
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const f = () => setScrolled(scrollY > 20); addEventListener("scroll", f); return () => removeEventListener("scroll", f); }, []);
@@ -74,7 +79,7 @@ export function Landing({ phone }: { phone: ReactNode }) {
         <nav className="mx-auto max-w-[1240px] h-[72px] px-8 flex items-center gap-8">
           <a href="#top"><Wordmark light /></a>
           <div className="flex gap-7 text-[14px] text-paper/70">
-            {(["#how", "#dev", "#proof"] as const).map((h, i) => <a key={h} href={h} className="hover:text-paper">{c.nav[i]}</a>)}
+            {(["#how", "#agents", "#dev", "#proof"] as const).map((h, i) => <a key={h} href={h} className="hover:text-paper">{c.nav[i]}</a>)}
             <a href={LINKS.docs} {...ext(LINKS.docs)} className="hover:text-paper">{c.docs} ↗</a>
             <a href={LINKS.github} {...ext(LINKS.github)} className="hover:text-paper">GitHub ↗</a>
           </div>
@@ -177,6 +182,53 @@ export function Landing({ phone }: { phone: ReactNode }) {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* AI AGENTS (dark) */}
+      <section id="agents" className="relative overflow-clip scroll-mt-16">
+        <div className="pointer-events-none absolute left-[-200px] top-[10%] size-[700px] rounded-full bg-[radial-gradient(circle,rgba(30,66,216,.28),transparent_65%)]" />
+        <div className="relative mx-auto max-w-[1240px] px-8 py-28 grid grid-cols-[1fr_1fr] gap-14 items-center">
+          <Reveal>
+            <Kicker dark>{c.agK}</Kicker>
+            <h2 className="mt-4 [font-family:Outfit] text-[56px] font-semibold leading-[1] tracking-[-0.04em]">{c.agH[0]}<br /><span className="text-sats">{c.agH[1]}</span></h2>
+            <p className="mt-6 text-[17px] leading-relaxed text-paper/70 max-w-[500px]">{c.agLead}</p>
+            <ul className="mt-6 space-y-2.5">{c.agPts.map((t) => <li key={t} className="flex gap-3 text-[15px] text-paper/85"><span className="text-sats">✓</span>{t}</li>)}</ul>
+            <a href={LINKS.mcp} target="_blank" rel="noreferrer" className="mt-8 h-12 px-6 rounded-full bg-sats text-ink font-semibold inline-flex items-center gap-2 shadow-[0_4px_0_var(--sats-edge)]">{c.agCta} ↗</a>
+          </Reveal>
+          <Reveal delay={150}>
+            <div className="rounded-[24px] bg-white/5 ring-1 ring-white/10 p-5 space-y-3 shadow-[0_40px_80px_-30px_rgba(0,0,0,.6)]">
+              {MCP_CHAT.map(([who, t], i) => (
+                <div key={i} className={cn("flex", who === "you" ? "justify-end" : "justify-start")}>
+                  {who === "tool"
+                    ? <div className="font-mono text-[12px] text-paper/60 rounded-xl ring-1 ring-white/10 px-3 py-2"><span className="text-sats">⚙ </span>{t}</div>
+                    : <div className={cn("max-w-[85%] rounded-2xl px-4 py-2.5 text-[14px]", who === "you" ? "bg-sats text-ink rounded-br-md" : "bg-white/10 rounded-bl-md")}>{t}</div>}
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* SUNNYVAULT (light) */}
+      <section className="bg-paper text-ink">
+        <div className="mx-auto max-w-[1240px] px-8 py-24 grid grid-cols-[1.1fr_1fr] gap-12 items-center">
+          <Reveal>
+            <Kicker>{c.vK}</Kicker>
+            <h2 className="mt-4 [font-family:Outfit] text-[48px] font-semibold leading-[1.02] tracking-[-0.04em]">{c.vH}</h2>
+            <p className="mt-4 text-ink/65 text-[17px] leading-relaxed max-w-[540px]">{c.vLead}</p>
+            <p className="mt-4 text-[13px] text-ink/45 max-w-[540px]">{c.vNote}</p>
+            <a href={LINKS.vault} target="_blank" rel="noreferrer" className="mt-5 inline-block font-mono text-[12px] text-renglon">SunnyVault · CCQT4C…SUECS ↗</a>
+          </Reveal>
+          <Reveal delay={120} className="grid grid-cols-2 gap-4">
+            <div className="col-span-2 rounded-[28px] bg-ink text-paper p-8 relative overflow-clip">
+              <div className="absolute -right-10 -top-10 size-40 rounded-full bg-sats/40 blur-3xl" />
+              <p className="text-[13px] text-paper/60 font-mono uppercase tracking-[0.16em]">{c.vApr}</p>
+              <p className="[font-family:Outfit] text-[72px] font-semibold tracking-[-0.04em] leading-none mt-2 text-sats">{vault ? vault.apr.toFixed(2) : "—"}%</p>
+            </div>
+            <div className="rounded-[24px] bg-white p-6 shadow-[0_20px_40px_-24px_rgba(11,18,32,.2)]"><p className="[font-family:Outfit] text-[30px] font-semibold">${vault ? vault.tvl.toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—"}</p><p className="text-[13px] text-ink/55">{c.vTvl}</p></div>
+            <div className="rounded-[24px] bg-white p-6 shadow-[0_20px_40px_-24px_rgba(11,18,32,.2)]"><p className="[font-family:Outfit] text-[30px] font-semibold">{vault ? vault.util.toFixed(0) : "—"}%</p><p className="text-[13px] text-ink/55">{c.vUtil}</p></div>
+          </Reveal>
         </div>
       </section>
 

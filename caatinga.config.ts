@@ -72,6 +72,13 @@ export default defineConfig({
         fee_bps: 50,
       },
     },
+    // Savings vault for idle Circle USDC (agent treasuries + app). Keeper = relayer Worker key,
+    // which harvests the live Blend USDC supply rate (see relayer/src, /harvest).
+    sunny_vault: {
+      path: "./contracts/sunny_vault",
+      wasm: wasm("sunny_vault"),
+      deployArgs: { admin: ADMIN, keeper: RELAYER, asset: CIRCLE_USDC },
+    },
     // Second market, same code: borrow real Circle USDC against the same tBTC and the same guard.
     credit_pool_usdc: {
       path: "./contracts/credit_pool",
