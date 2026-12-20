@@ -9,7 +9,7 @@ import { useWallet } from "@/lib/wallet";
 import { IDS, fmt, toUnits, v } from "@/lib/stellar";
 import { ClayCoin, ClayTab, ClayShield, ClayDollar, IconPay, IconCollect, IconBitcoin, IconDollar, IconDownload, IconGuard, IconCheck } from "@/brand/icons";
 import { GuidedDemo } from "./Demo";
-import { Card, Screen, MarginRing, MarginPill, Tab, Sheet, Field, Chips } from "./kit";
+import { Card, Screen, MarginRing, MarginPill, Ledger, Sheet, Field, Chips } from "./kit";
 import type { Tab } from "./App";
 
 const money = (n: number, l: string) => "$" + n.toLocaleString(locale(l as "es"), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -119,7 +119,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
             </div>
           )}
         </div>
-        <Tab lines={s.statement ?? []} empty={t("no_moves")} />
+        <Ledger lines={s.statement ?? []} empty={t("no_moves")} />
       </div>
 
       <BackingSheet open={sheet === "backing"} onOpenChange={(o) => setSheet(o ? "backing" : null)} />

@@ -1,5 +1,5 @@
 import * as S from "@stellar/stellar-sdk";
-import artifacts from "../../../sunny.artifacts.json";
+import artifacts from "../../../caatinga.artifacts.json";
 
 export { S };
 export const NET = S.Networks.TESTNET;

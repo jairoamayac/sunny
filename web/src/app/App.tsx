@@ -9,7 +9,9 @@ import { Wordmark } from "@/brand/Logo";
 import { IconArrow, IconHome, IconPay, IconCollect, IconSave, IconMore, IconMail, IconWallet } from "@/brand/icons";
 import { cn } from "@/lib/utils";
 import { Home } from "./Home";
-import { Pay, Collect, Save } from "./Money";
+import { Collect, Save } from "./Money";
+import { PayQR } from "./PayQR";
+import { DevPanel } from "./DevPanel";
 import { More } from "./More";
 import { Story, SafetyRow, InsideFlow, useCopy } from "./Demo";
 import { Sheet } from "./kit";
@@ -31,7 +33,7 @@ export default function App() {
           <TopBar tab={tab} />
           <main className="flex-1 overflow-y-auto overscroll-contain">
             {tab === "home" && <Home go={setTab} />}
-            {tab === "pay" && <Pay />}
+            {tab === "pay" && <PayQR />}
             {tab === "collect" && <Collect />}
             {tab === "save" && <Save />}
             {tab === "more" && <More />}
@@ -43,12 +45,16 @@ export default function App() {
   );
 }
 
-/** On desktop the app lives in a phone frame; on phones it is full-screen. */
+/**
+ * Phones: the app is full-screen. Desktop: the developer story on the left, the live app in a
+ * phone frame on the right (60 % cream page, 30 % navy frame and code, 10 % sun yellow).
+ */
 function Phone({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh w-full flex items-center justify-center sm:py-8 bg-[radial-gradient(1200px_600px_at_20%_-10%,var(--sats-tint),transparent),radial-gradient(900px_500px_at_110%_110%,var(--renglon-tint),transparent)]">
-      <div className="relative flex flex-col w-full h-dvh sm:h-[860px] sm:max-h-[calc(100dvh-4rem)] sm:w-[400px] bg-paper overflow-hidden sm:rounded-[48px] sm:border-[10px] sm:border-[#16161d] sm:shadow-[0_30px_80px_rgba(22,22,29,.35)]">
-        <div className="hidden sm:block absolute top-2 left-1/2 -translate-x-1/2 h-6 w-28 rounded-full bg-[#16161d] z-50" />
+    <div className="min-h-dvh w-full flex items-center justify-center lg:justify-between lg:gap-6 lg:pr-16 xl:pr-24 sm:py-8 bg-[radial-gradient(1100px_600px_at_15%_-10%,var(--sats-tint),transparent),radial-gradient(900px_500px_at_110%_110%,var(--renglon-tint),transparent)]">
+      <DevPanel />
+      <div className="relative shrink-0 flex flex-col w-full h-dvh sm:h-[860px] sm:max-h-[calc(100dvh-4rem)] sm:w-[400px] bg-paper overflow-hidden sm:rounded-[48px] sm:border-[10px] sm:border-[#0b1220] sm:shadow-[0_30px_80px_rgba(11,18,32,.35)]">
+        <div className="hidden sm:block absolute top-2 left-1/2 -translate-x-1/2 h-6 w-28 rounded-full bg-[#0b1220] z-50" />
         {children}
       </div>
     </div>

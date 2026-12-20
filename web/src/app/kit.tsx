@@ -117,7 +117,7 @@ export function MarginPill({ hp }: { hp: number | null }) {
 }
 
 /** The tab itself: ruled notebook paper, red margin, handwritten entries */
-export function Tab({ lines, empty }: { lines: Line[]; empty: string }) {
+export function Ledger({ lines, empty }: { lines: Line[]; empty: string }) {
   const { lang } = useI18n();
   const rows = lines.slice().reverse();
   return (

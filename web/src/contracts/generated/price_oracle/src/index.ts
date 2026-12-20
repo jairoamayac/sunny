@@ -1,0 +1,10 @@
+import "./caatinga-polyfills.js";
+export { Client } from "./client.js";
+export * from "./types.js";
+
+export const networks = {
+  testnet: {
+    networkPassphrase: "Test SDF Network ; September 2015",
+    contractId: "CCZ2FVOGNU2RVX4FBDOUW56FGIG2TMDWLOSINNHQDDWQJTFNIOPQBPTT",
+  },
+} as const;
