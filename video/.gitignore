@@ -1,0 +1,10 @@
+rec/
+node_modules
+*.webm
+m*.mp4
+p_*.mp4
+bgv.mp4
+v.mp4
+*.txt
+!script.txt
+vo/

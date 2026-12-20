@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b1220;--sats:#ffc83d;--paper:#fffbf0;--blue:#1e42d8}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:var(--ink);color:var(--paper);font-family:Inter;position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(40px)}
+h1{font-family:Outfit;font-weight:600;letter-spacing:-.04em;line-height:1}
+.y{color:var(--sats)}
+.in{opacity:0;animation:in .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes in{from{opacity:0;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes rise{from{transform:translateY(120%)}to{transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.15);opacity:.85}}
+.scene{position:absolute;inset:0;display:none}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:18px 30px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:600 34px Outfit}
+.mono{font-family:'JetBrains Mono'}
+.card{border-radius:32px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+</style></head><body>
+<!-- TITLE -->
+<section class="scene" id="title">
+  <div class="glow" style="width:900px;height:900px;left:510px;top:420px;background:radial-gradient(circle,rgba(255,200,61,.55),transparent 65%);animation:pulse 4s infinite"></div>
+  <div style="position:absolute;left:0;right:0;top:190px;text-align:center">
+    <h1 class="in" style="font-size:120px">Billions pay with a <span class="y">QR</span>.</h1>
+    <div style="margin-top:70px;display:flex;justify-content:center;gap:28px">
+      <div class="chip in" style="animation-delay:4.0s">🇧🇷 PIX</div>
+      <div class="chip in" style="animation-delay:5.3s">🇻🇳 VietQR</div>
+      <div class="chip in" style="animation-delay:7.3s">🇵🇭 QR Ph</div>
+      <div class="chip in" style="animation-delay:8.4s">🇦🇷 🇵🇪 🇨🇴 …</div>
+    </div>
+    <p class="in" style="animation-delay:9.6s;margin-top:90px;font:500 52px Outfit;color:rgba(255,251,240,.7)">Dollars on Stellar can't buy the coffee on the corner.</p>
+    <div class="in" style="animation-delay:14.5s;margin-top:60px;display:flex;justify-content:center;align-items:center;gap:26px">
+      <img src="icon.svg" style="width:110px;height:110px;border-radius:28px"><h1 style="font-size:110px">sunny</h1>
+    </div>
+  </div>
+</section>
+<!-- PAYERS -->
+<section class="scene" id="payers">
+  <div style="position:absolute;left:0;right:0;top:150px;text-align:center">
+    <h1 class="in" style="font-size:96px">One API. <span class="y">Three payers.</span></h1>
+    <p class="in" style="animation-delay:0.5s;margin-top:28px;font:500 38px Inter;color:rgba(255,251,240,.65)">USDC on Stellar in → local currency out, in seconds</p>
+  </div>
+  <div style="position:absolute;left:180px;right:180px;top:470px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px">
+    <div class="card in" style="animation-delay:10.4s;padding:50px"><img src="dollar.webp" style="height:150px"><h1 style="font-size:56px;margin-top:24px">A person</h1><p style="font-size:28px;margin-top:14px;opacity:.65">Their own wallet. Privy or any Stellar wallet.</p></div>
+    <div class="card in" style="animation-delay:11.0s;padding:50px;border-color:var(--sats)"><div style="height:150px;font-size:130px;line-height:150px">🤖</div><h1 style="font-size:56px;margin-top:24px" class="y">An AI agent</h1><p style="font-size:28px;margin-top:14px;opacity:.65">MCP server with hard spending limits.</p></div>
+    <div class="card in" style="animation-delay:11.6s;padding:50px"><img src="shield.webp" style="height:150px"><h1 style="font-size:56px;margin-top:24px">A treasury</h1><p style="font-size:28px;margin-top:14px;opacity:.65">Fystack MPC wallet with approval policies.</p></div>
+  </div>
+</section>
+<!-- AGENT -->
+<section class="scene" id="agent">
+  <div class="glow" style="width:800px;height:800px;left:-200px;top:100px;background:radial-gradient(circle,rgba(30,66,216,.45),transparent 65%)"></div>
+  <div style="position:absolute;left:130px;top:130px;width:640px">
+    <p class="in mono y" style="font-size:26px;letter-spacing:.2em">PAYER 2 · AI AGENT</p>
+    <h1 class="in" style="animation-delay:0.3s;font-size:92px;margin-top:24px">Claude pays<br>a real <span class="y">PIX.</span></h1>
+    <div class="in" style="animation-delay:1s;margin-top:50px;font-size:30px;line-height:1.9;opacity:.85">✓ Limits: 50 USDC / payment · 200 / day<br>✓ Asks before paying<br>✓ Tops up from savings just in time</div>
+    <div class="card in" style="animation-delay:16.1s;margin-top:50px;padding:34px 40px;display:flex;align-items:center;gap:30px;border-color:var(--sats)">
+      <div><p class="mono" style="font-size:22px;opacity:.6">SUNNYVAULT · LIVE APR</p><h1 class="y" style="font-size:96px;margin-top:8px">15.68%</h1></div>
+      <p style="font-size:24px;opacity:.7;line-height:1.5">Soroban vault<br>tracking Blend v2's<br>USDC supply rate</p>
+    </div>
+  </div>
+  <div class="card" style="position:absolute;left:880px;top:110px;width:910px;height:860px;padding:40px;display:flex;flex-direction:column;gap:22px;background:rgba(255,255,255,.04)">
+    <div class="mono" style="font-size:20px;opacity:.5">claude · sunny MCP server</div>
+    <div class="in" style="animation-delay:7.8s;align-self:flex-end;max-width:85%;background:var(--sats);color:var(--ink);border-radius:26px 26px 6px 26px;padding:20px 26px;font-size:28px;font-weight:500">Pay this PIX for the office coffee:<br><span class="mono" style="font-size:20px">000201…6304EC18</span></div>
+    <div class="in mono" style="animation-delay:9.2s;font-size:21px;opacity:.75;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 18px"><span class="y">⚙ quote_qr</span> → R$25.00 to FULANO DE TAL · 4.79 USDC</div>
+    <div class="in" style="animation-delay:9.8s;max-width:88%;background:rgba(255,255,255,.1);border-radius:26px 26px 26px 6px;padding:20px 26px;font-size:28px">That's R$25 (4.79 USDC) by PIX, under your $50 limit. Pay it?</div>
+    <div class="in" style="animation-delay:10.6s;align-self:flex-end;background:var(--sats);color:var(--ink);border-radius:26px 26px 6px 26px;padding:16px 30px;font-size:28px;font-weight:600">Yes</div>
+    <div class="in mono" style="animation-delay:11.0s;font-size:21px;line-height:1.7;opacity:.85;border:1px solid rgba(255,200,61,.4);border-radius:16px;padding:14px 18px"><span class="y">⚙ pay_qr</span><br>· wallet short → withdraw 3.80 USDC from SunnyVault<br>· sign + submit on Stellar · Gaian: <span style="color:#4ade80">completed ✓</span></div>
+    <div class="in" style="animation-delay:14.2s;max-width:88%;background:rgba(255,255,255,.1);border-radius:26px 26px 26px 6px;padding:20px 26px;font-size:28px">Paid. The merchant got R$25 by PIX.<br><span class="mono y" style="font-size:20px">stellar.expert/tx/8fe56b33…55b0 ↗</span></div>
+  </div>
+</section>
+<!-- FYSTACK -->
+<section class="scene" id="fystack">
+  <div style="position:absolute;left:130px;top:130px;width:700px">
+    <p class="in mono y" style="font-size:26px;letter-spacing:.2em">PAYER 3 · TREASURY</p>
+    <h1 class="in" style="animation-delay:0.3s;font-size:92px;margin-top:24px">A company pays<br>from <span class="y">Fystack MPC.</span></h1>
+    <div class="card in" style="animation-delay:10.6s;margin-top:60px;padding:34px 40px">
+      <p class="mono" style="font-size:22px;opacity:.6">FYSTACK WORKSPACE POLICY</p>
+      <p style="font-size:32px;margin-top:18px;line-height:1.6"><span style="background:#14532d;color:#4ade80;padding:4px 12px;border-radius:8px;font-weight:600">ALLOW</span> bypass approval if<br>amount ≤ <b class="y">50 USDC</b> AND to = Gaian</p>
+      <p style="font-size:26px;margin-top:16px;opacity:.6">Anything bigger → a human approves.</p>
+    </div>
+  </div>
+  <div class="card mono" style="position:absolute;left:920px;top:150px;width:880px;padding:40px;background:#05080f;font-size:23px;line-height:2">
+    <div style="opacity:.5">$ node examples/pay-pix-fystack.mjs</div>
+    <div class="in" style="animation-delay:5.7s">Quote: <b>25 BRL</b> to FULANO DE TAL = <span class="y">4.7909346 USDC</span></div>
+    <div class="in" style="animation-delay:6.5s">Order 5287c4d0… → Gaian deposit · memo <span class="y">6a3aafa796f5</span></div>
+    <div class="in" style="animation-delay:7.3s">Fystack withdrawal 6ff02438… <span style="color:#4ade80">auto-approved by policy: true</span></div>
+    <div class="in" style="animation-delay:8.6s">Signed by Fystack MPC ✓<br><span style="opacity:.6">stellar.expert/tx/</span><span class="y">e5282203…5d74</span></div>
+    <div class="in" style="animation-delay:9.6s;font-size:34px;color:#4ade80;margin-top:14px">Payment completed ✓</div>
+  </div>
+</section>
+<!-- CLOSE -->
+<section class="scene" id="close">
+  <div class="glow" style="width:1000px;height:1000px;left:460px;top:500px;background:radial-gradient(circle,rgba(255,200,61,.5),transparent 65%);animation:pulse 4s infinite"></div>
+  <div style="position:absolute;left:0;right:0;top:150px;text-align:center">
+    <div style="display:flex;justify-content:center;gap:40px">
+      <div class="chip in"><span class="y">Stellar</span> settlement</div>
+      <div class="chip in" style="animation-delay:1.6s"><span class="y">Gaian</span> local payouts</div>
+      <div class="chip in" style="animation-delay:3.5s"><span class="y">Fystack</span> treasury</div>
+    </div>
+    <p class="in mono" style="animation-delay:5.4s;margin-top:70px;font-size:28px;opacity:.75;line-height:1.9">every payment in this video is real · Stellar testnet<br>github.com/jairoamayac/sunny · sunny.jairoamayac.workers.dev</p>
+    <div class="in" style="animation-delay:9.4s;margin-top:70px;display:flex;justify-content:center;align-items:center;gap:30px">
+      <img src="icon.svg" style="width:130px;height:130px;border-radius:32px"><h1 style="font-size:140px">sunny</h1>
+    </div>
+    <p class="in" style="animation-delay:10.3s;margin-top:30px;font:600 56px Outfit">Pay any QR <span class="y">with dollars.</span></p>
+  </div>
+</section>
+<script>const s=location.hash.slice(1);document.getElementById(s).style.display="block"</script>
+</body></html>

@@ -13,6 +13,12 @@ REST API · TypeScript SDK · MCP server for agents · Fystack MPC treasury · f
 <a href="examples/pay-pix-fystack.mjs">Fystack treasury</a>
 </p>
 
+### ▶ Demo video (2 min)
+
+[![Watch the Sunny demo](brand/video-poster.png)](video/sunny-demo.mp4)
+
+A person, an AI agent and a Fystack treasury each pay a real PIX on testnet. [Download / watch `video/sunny-demo.mp4`](video/sunny-demo.mp4)
+
 ![Sunny landing](brand/landing.png)
 
 ## What it is
@@ -138,6 +144,7 @@ On a phone, Sunny is a full-screen wallet: USDC balance with local equivalents, 
 | `sdk/` | `@sunny/sdk`: typed client and `payQr()` helper, with a live sandbox test |
 | `mcp/` | `@sunny/mcp`: MCP server for AI agents (wallet, limits, pay QR, savings) |
 | `contracts/sunny_vault` | SunnyVault: ERC-4626-style USDC savings vault (Soroban, 6 tests) |
+| `video/` | 2-minute demo (`sunny-demo.mp4`) and the scripts that record and assemble it |
 | `examples/` | Node walkthroughs against the live API: user wallet (`pay-pix-sandbox.mjs`) and Fystack treasury (`pay-pix-fystack.mjs`) |
 | `web/` | React 19 + Vite + Tailwind app and desktop landing (Cloudflare Worker) |
 | `relayer/` | Keeper Worker: harvests SunnyVault yield at Blend's live rate (`/vault`, `/harvest`) |
