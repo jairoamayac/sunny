@@ -4,7 +4,7 @@ import * as S from "@stellar/stellar-sdk";
 import { Button } from "@/components/ui/button";
 import { useI18n, locale } from "@/lib/i18n";
 import { useWallet } from "@/lib/wallet";
-import { sunnyApi, SAMPLE_QR, type Quote, type Payment } from "@/lib/api";
+import { sunnyApi, SAMPLE_QR, readEmv, type Quote, type Payment } from "@/lib/api";
 import { usdcBalance, getTestUsdc } from "@/lib/usdc";
 import { ClayShop, IconArrow, IconCheck } from "@/brand/icons";
 import { Card, Screen, Title } from "./kit";
@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 import { record } from "@/lib/activity";
 
 const C = {
-  en: { title: "Pay any QR", sub: "PIX, VietQR, QR Ph, Peru, Argentina, Colombia: paid in local currency from your dollars.", scan: "Scan", paste: "Paste the QR code text", samples: "Try a sample", quote: "See the price", pay: "Pay", balance: "Your dollars", get: "Get test USDC", getting: "Getting test USDC…", costs: "costs you", rate: "rate", fee: "fee", to: "to", expires: "Price held for", sign: "Signing in your wallet…", sent: "Sent on Stellar", status: "Status", done: "Paid", again: "Pay another", proof: "Proof on Stellar", connect: "Start the demo or connect a wallet first", low: "Not enough USDC for this payment", noCam: "Camera scanning isn't supported in this browser: paste the code instead" },
-  es: { title: "Paga cualquier QR", sub: "PIX, VietQR, QR Ph, Perú, Argentina, Colombia: pagas en moneda local desde tus dólares.", scan: "Escanear", paste: "Pega el texto del QR", samples: "Prueba un ejemplo", quote: "Ver el precio", pay: "Pagar", balance: "Tus dólares", get: "Pedir USDC de prueba", getting: "Pidiendo USDC de prueba…", costs: "te cuesta", rate: "tasa", fee: "comisión", to: "a", expires: "Precio fijo por", sign: "Firmando en tu wallet…", sent: "Enviado en Stellar", status: "Estado", done: "Pagado", again: "Pagar otro", proof: "Prueba en Stellar", connect: "Empieza la demo o conecta una wallet primero", low: "No tienes suficiente USDC para este pago", noCam: "Este navegador no permite escanear con la cámara: pega el código" },
-  pt: { title: "Pague qualquer QR", sub: "PIX, VietQR, QR Ph, Peru, Argentina, Colômbia: em moeda local, direto dos seus dólares.", scan: "Escanear", paste: "Cole o texto do QR", samples: "Teste um exemplo", quote: "Ver o preço", pay: "Pagar", balance: "Seus dólares", get: "Pegar USDC de teste", getting: "Pegando USDC de teste…", costs: "custa", rate: "taxa", fee: "tarifa", to: "para", expires: "Preço fixo por", sign: "Assinando na sua carteira…", sent: "Enviado na Stellar", status: "Status", done: "Pago", again: "Pagar outro", proof: "Prova na Stellar", connect: "Comece a demo ou conecte uma carteira", low: "USDC insuficiente para este pagamento", noCam: "Este navegador não escaneia pela câmera: cole o código" },
+  en: { needAmount: "This QR has no amount. How much to pay?", amountLabel: "Amount", title: "Pay any QR", sub: "PIX, VietQR, QR Ph, Peru, Argentina, Colombia: paid in local currency from your dollars.", scan: "Scan", paste: "Paste the QR code text", samples: "Try a sample", quote: "See the price", pay: "Pay", balance: "Your dollars", get: "Get test USDC", getting: "Getting test USDC…", costs: "costs you", rate: "rate", fee: "fee", to: "to", expires: "Price held for", sign: "Signing in your wallet…", sent: "Sent on Stellar", status: "Status", done: "Paid", again: "Pay another", proof: "Proof on Stellar", connect: "Start the demo or connect a wallet first", low: "Not enough USDC for this payment", noCam: "Camera scanning isn't supported in this browser: paste the code instead" },
+  es: { needAmount: "Este QR no trae monto. ¿Cuánto vas a pagar?", amountLabel: "Monto", title: "Paga cualquier QR", sub: "PIX, VietQR, QR Ph, Perú, Argentina, Colombia: pagas en moneda local desde tus dólares.", scan: "Escanear", paste: "Pega el texto del QR", samples: "Prueba un ejemplo", quote: "Ver el precio", pay: "Pagar", balance: "Tus dólares", get: "Pedir USDC de prueba", getting: "Pidiendo USDC de prueba…", costs: "te cuesta", rate: "tasa", fee: "comisión", to: "a", expires: "Precio fijo por", sign: "Firmando en tu wallet…", sent: "Enviado en Stellar", status: "Estado", done: "Pagado", again: "Pagar otro", proof: "Prueba en Stellar", connect: "Empieza la demo o conecta una wallet primero", low: "No tienes suficiente USDC para este pago", noCam: "Este navegador no permite escanear con la cámara: pega el código" },
+  pt: { needAmount: "Este QR não tem valor. Quanto vai pagar?", amountLabel: "Valor", title: "Pague qualquer QR", sub: "PIX, VietQR, QR Ph, Peru, Argentina, Colômbia: em moeda local, direto dos seus dólares.", scan: "Escanear", paste: "Cole o texto do QR", samples: "Teste um exemplo", quote: "Ver o preço", pay: "Pagar", balance: "Seus dólares", get: "Pegar USDC de teste", getting: "Pegando USDC de teste…", costs: "custa", rate: "taxa", fee: "tarifa", to: "para", expires: "Preço fixo por", sign: "Assinando na sua carteira…", sent: "Enviado na Stellar", status: "Status", done: "Pago", again: "Pagar outro", proof: "Prova na Stellar", connect: "Comece a demo ou conecte uma carteira", low: "USDC insuficiente para este pagamento", noCam: "Este navegador não escaneia pela câmera: cole o código" },
 } as const;
 
 type Phase = "input" | "quoted" | "paying" | "tracking";
@@ -34,6 +34,9 @@ export function PayQR() {
   const [status, setStatus] = useState<string>("");
   const [left, setLeft] = useState(0);
   const [scanning, setScanning] = useState(false);
+  const [amount, setAmount] = useState("");
+  const emv = readEmv(qr.trim());
+  const needsAmount = qr.trim().length > 20 && !emv.amount;
 
   const refresh = () => w.address && usdcBalance(w.address).then(setBal);
   useEffect(() => { refresh(); }, [w.address]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -60,7 +63,9 @@ export function PayQR() {
     if (!w.address) return toast.error(c.connect);
     setBusy(true);
     try {
-      const q = await sunnyApi.quote({ address: w.address, qr: qr.trim() });
+      const amt = needsAmount ? Number(amount.replace(/[^\d.]/g, "")) : undefined;
+      if (needsAmount && !amt) { setBusy(false); return toast.error(c.needAmount); }
+      const q = await sunnyApi.quote({ address: w.address, qr: qr.trim(), amount: amt });
       setLeft(Math.max(0, Math.round((Date.parse(q.expiresAt) - Date.now()) / 1000)));
       setQuote(q); setPhase("quoted");
     }
@@ -88,7 +93,7 @@ export function PayQR() {
     finally { setBusy(false); }
   }
 
-  const reset = () => { setPhase("input"); setQuote(null); setPay(null); setTx(null); setStatus(""); setQr(""); };
+  const reset = () => { setPhase("input"); setQuote(null); setPay(null); setTx(null); setStatus(""); setQr(""); setAmount(""); };
 
   return (
     <Screen>
@@ -110,10 +115,17 @@ export function PayQR() {
             <Scanner c={c} onCode={(t) => { setQr(t); setScanning(false); }} active={scanning} setActive={setScanning} />
             <span className="text-[12px] text-ink-soft ml-1">{c.samples}:</span>
             {Object.entries(SAMPLE_QR).map(([k, v]) => (
-              <button key={k} onClick={() => setQr(v.qr)} className="rounded-full bg-sats-tint px-3 py-1 text-[12px] font-semibold">{v.label}</button>
+              <button key={k} onClick={() => { setQr(v.qr); setAmount(v.amount ? String(v.amount) : ""); }} className="rounded-full bg-sats-tint px-3 py-1 text-[12px] font-semibold">{v.label}</button>
             ))}
           </div>
-          <Button size="lg" className="w-full" disabled={busy || !qr.trim()} onClick={getQuote}>{c.quote} <IconArrow /></Button>
+          {needsAmount && (
+            <label className="block">
+              <span className="text-[12px] text-ink-soft">{c.amountLabel}{emv.currency ? ` (${emv.currency})` : ""}</span>
+              <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0"
+                className="mt-1 w-full h-12 rounded-2xl bg-paper-2 px-4 num text-[20px] outline-none focus:ring-2 ring-sats" />
+            </label>
+          )}
+          <Button size="lg" className="w-full" disabled={busy || !qr.trim() || (needsAmount && !amount)} onClick={getQuote}>{c.quote} <IconArrow /></Button>
         </Card>
       )}
 

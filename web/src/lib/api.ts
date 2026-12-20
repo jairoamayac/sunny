@@ -25,6 +25,21 @@ export const sunnyApi = {
 
 /** Gaian's sandbox sample codes (developer.gaian.network). */
 export const SAMPLE_QR = {
-  pix: { label: "PIX · R$25", qr: "00020126380014br.gov.bcb.pix0116test@example.com520400005303986540525.005802BR5913FULANO DE TAL6009SAO PAULO62070503***6304EC18" },
-  vietqr: { label: "VietQR · 250k₫", qr: "00020101021238600010A00000072701300006970407011697040000000000180208QRIBFTTA53037045802VN63047A5B" },
+  pix: { label: "PIX · R$25", amount: undefined as number | undefined, qr: "00020126380014br.gov.bcb.pix0116test@example.com520400005303986540525.005802BR5913FULANO DE TAL6009SAO PAULO62070503***6304EC18" },
+  vietqr: { label: "VietQR · 250k₫", amount: 250000, qr: "00020101021238600010A00000072701300006970407011697040000000000180208QRIBFTTA53037045802VN63047A5B" },
 };
+
+/** Reads the EMV merchant QR: tag 54 = amount, tag 53 = ISO-4217 numeric currency. */
+const ISO: Record<string, string> = { "986": "BRL", "704": "VND", "608": "PHP", "032": "ARS", "604": "PEN", "170": "COP", "764": "THB", "360": "IDR", "068": "BOB", "484": "MXN" };
+export function readEmv(qr: string): { amount?: number; currency?: string } {
+  const out: { amount?: number; currency?: string } = {};
+  for (let i = 0; i + 4 <= qr.length; ) {
+    const tag = qr.slice(i, i + 2), len = Number(qr.slice(i + 2, i + 4));
+    if (!Number.isFinite(len)) break;
+    const val = qr.slice(i + 4, i + 4 + len);
+    if (tag === "54") out.amount = Number(val) || undefined;
+    if (tag === "53") out.currency = ISO[val];
+    i += 4 + len;
+  }
+  return out;
+}
