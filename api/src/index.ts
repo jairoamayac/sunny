@@ -68,6 +68,11 @@ async function ensurePayer(env: Env, address: string, country = "BR") {
   const k = `payer:${address}`;
   let rec = await env.SUNNY.get(k, "json") as { userId: string } | null;
   if (!rec) {
+    // The wallet may already be linked to a Gaian user (registered elsewhere): reuse it.
+    const found = await gaian<{ data: { id: string } }>(env, "GET", `/api/v2/users/wallet/${address}`).catch(() => null);
+    if (found?.data?.id) { rec = { userId: found.data.id }; await env.SUNNY.put(k, JSON.stringify(rec)); }
+  }
+  if (!rec) {
     const u = await gaian<{ data: { userId: string } }>(env, "POST", "/api/v2/users");
     rec = { userId: u.data.userId };
     await gaian(env, "POST", `/api/v2/users/${rec.userId}/wallets`, { address, chain: "stellar" });
