@@ -133,7 +133,6 @@ Secrets never live in the repo: Gaian and Fystack credentials go in `.env` / `ap
 ## Team
 
 - **Jairo Amaya** · [@jairoamayac](https://github.com/jairoamayac)
-- **Emanuel Benavides** · [@emanuelbenavile](https://github.com/emanuelbenavile)
 
 ---
 
