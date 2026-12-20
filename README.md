@@ -67,6 +67,7 @@ user wallet / Fystack MPC ──USDC + memo──▶ Stellar ──▶ Gaian dep
 
 - **USDC settlement.** Every payment is a Circle USDC transfer on Stellar to Gaian's deposit address, tagged with the order memo so Gaian matches it to the merchant payout. Settles in ~5 s for a fraction of a cent.
 - **Non-custodial signing, three signers.** The payer signs the order's transaction with their own wallet (Privy embedded wallet or Stellar Wallets Kit), the MCP server signs locally for AI agents, and treasuries sign through **Fystack MPC** under workspace policies.
+- **Path payments.** A payer holding only XLM pays too: a `pathPaymentStrictReceive` swaps XLM → USDC on the Stellar DEX and delivers the exact quoted USDC, with the order memo, in one transaction ([`examples/pay-pix-xlm.mjs`](examples/pay-pix-xlm.mjs)).
 - **Soroban.** SunnyVault is an ERC-4626-style USDC vault (virtual-share offset, internal accounting, checked math, 6 tests). A keeper Worker reads Blend v2's USDC reserve on-chain and harvests its live supply rate into the vault.
 - **Soroban RPC + Horizon** for simulation, submission and status; the testnet DEX funds test wallets (XLM → USDC path payment).
 - **[Caatinga](https://caatinga.dev)** manages the Soroban workspace, deployments and generated bindings.
@@ -128,6 +129,7 @@ Each payment went QR → quote → signed Stellar tx → Gaian order `completed`
 | `@sunny/sdk` | [`1fc94fd8…07c7`](https://stellar.expert/explorer/testnet/tx/1fc94fd860936c0ffdc2de8cb460382d32c072d76f9779724283e8854c9207c7) |
 | Web app | [`b5033f86…263f`](https://stellar.expert/explorer/testnet/tx/b5033f86f43b7f33864102c02f7268e73f355494eed898150140aeea3bbc263f) |
 | Fystack MPC treasury (auto-approved by policy) | [`e5282203…5d74`](https://stellar.expert/explorer/testnet/tx/e5282203ba94c705546ed17f7aa59ec0ff3932f5903f62be822613deb0cf5d74) |
+| XLM-only payer via path payment | [`31a5aa1d…9be0`](https://stellar.expert/explorer/testnet/tx/31a5aa1d8049b5d69c4154de8605be7257fb0c143b3bca8f6d9bbd99b7379be0) |
 | AI agent via MCP (topped up from SunnyVault) | [`8fe56b33…55b0`](https://stellar.expert/explorer/testnet/tx/8fe56b33479856924949c2b2b36dc55ff00543d9ee36db3ea45f93c6e9dd55b0) |
 
 ## The app
@@ -145,7 +147,7 @@ On a phone, Sunny is a full-screen wallet: USDC balance with local equivalents, 
 | `mcp/` | `@sunny/mcp`: MCP server for AI agents (wallet, limits, pay QR, savings) |
 | `contracts/sunny_vault` | SunnyVault: ERC-4626-style USDC savings vault (Soroban, 6 tests) |
 | `video/` | 2-minute demo (`sunny-demo.mp4`) and the scripts that record and assemble it |
-| `examples/` | Node walkthroughs against the live API: user wallet (`pay-pix-sandbox.mjs`) and Fystack treasury (`pay-pix-fystack.mjs`) |
+| `examples/` | Node walkthroughs against the live API: user wallet (`pay-pix-sandbox.mjs`), XLM path payment (`pay-pix-xlm.mjs`) and Fystack treasury (`pay-pix-fystack.mjs`) |
 | `web/` | React 19 + Vite + Tailwind app and desktop landing (Cloudflare Worker) |
 | `relayer/` | Keeper Worker: harvests SunnyVault yield at Blend's live rate (`/vault`, `/harvest`) |
 | `contracts/` | Soroban workspace managed with [Caatinga](https://caatinga.dev) |
