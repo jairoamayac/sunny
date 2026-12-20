@@ -4,6 +4,7 @@
 REST API · TypeScript SDK · MCP server for agents · Fystack MPC treasury · free sandbox · live web app</p>
 <p align="center"><a href="https://github.com/jairoamayac/sunny/actions/workflows/ci.yml"><img src="https://github.com/jairoamayac/sunny/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 <p align="center">
+<a href="https://youtu.be/yXp9-CkVsa8"><b>▶ Demo video</b></a> ·
 <a href="https://sunny.jairoamayac.workers.dev">Live app</a> ·
 <a href="https://sunny-api.jairoamayac.workers.dev/docs">API docs</a> ·
 <a href="https://sunny-api.jairoamayac.workers.dev/openapi.json">OpenAPI 3.1</a> ·
@@ -15,11 +16,51 @@ REST API · TypeScript SDK · MCP server for agents · Fystack MPC treasury · f
 
 ### ▶ Demo video (2 min)
 
-[![Watch the Sunny demo](brand/video-poster.png)](video/sunny-demo.mp4)
+[![Watch the Sunny demo on YouTube](brand/video-poster.png)](https://youtu.be/yXp9-CkVsa8)
 
-A person, an AI agent and a Fystack treasury each pay a real PIX on testnet. [Download / watch `video/sunny-demo.mp4`](video/sunny-demo.mp4)
+**[Watch on YouTube](https://youtu.be/yXp9-CkVsa8)**: a person, an AI agent and a Fystack treasury each pay a real PIX on Stellar testnet. (Also in the repo: [`video/sunny-demo.mp4`](video/sunny-demo.mp4).)
 
 ![Sunny landing](brand/landing.png)
+
+## The problem
+
+Local QR rails are how a large share of the world now pays at the counter: **PIX** in Brazil, **VietQR** in Vietnam, **QR Ph** in the Philippines, and similar rails across Latin America and Asia. Merchants on those rails accept *their* currency, from *their* banks.
+
+Meanwhile more and more people, freelancers, remote workers, travelers, and now software agents, hold their money as **dollars on-chain**. They hit the same wall every day:
+
+- **Dollars on Stellar can't pay the coffee shop on the corner.** The merchant only shows a PIX or VietQR code.
+- **The workarounds are slow and expensive:** cash out to a bank, wait, pay a foreign card's FX spread and fees, or ask a friend to pay and send them crypto.
+- **AI agents and company treasuries can't pay the physical world at all.** Agentic payments today pay *APIs* (x402, MPP), not a merchant's QR code, and treasuries need policy and approvals, not a hot key.
+- **For developers, building it is weeks of work:** QR parsing, FX quotes, KYC'd payer records, order lifecycles, HMAC-signed partner APIs, on-chain verification.
+
+## The solution and value proposition
+
+**Sunny makes any local QR payable with USDC on Stellar, through one API, for three kinds of payers.**
+
+| For | Value |
+|---|---|
+| **People** holding USDC | Scan, see the exact price in USDC, sign once in your own wallet. The merchant gets local currency in seconds. Hold only XLM? A path payment converts it in the same transaction. |
+| **AI agents** | An MCP server gives an agent its own Stellar wallet with **hard spending limits** (per payment, per day). It quotes, asks the human, pays a *real merchant*, and returns the on-chain proof. |
+| **Company treasuries** | Pay suppliers' and employees' local QRs from a **Fystack MPC wallet**: no single key, and workspace policies auto-approve small payouts while larger ones wait for a human. |
+| **Developers** | Three calls (`quote → pay → confirm`), a typed SDK, OpenAPI 3.1, a free sandbox key in one request, and a live console in the docs. Integrate in an afternoon, not weeks. |
+| **Everyone's idle balance** | Waits in **SunnyVault** earning Blend's USDC supply rate, and is pulled out just in time to pay. |
+
+Sunny is **non-custodial**: it never holds keys or funds. The payer always signs.
+
+## Business model
+
+Sunny is infrastructure, so it charges the businesses that build on it, not end users directly.
+
+| Revenue line | How it works | Status |
+|---|---|---|
+| **Per-payment fee** | A small fee on top of Gaian's payout cost (target ~0.3–0.5 % of volume), shown in every quote before the payer signs | Planned for mainnet. Sandbox is free; today's quotes show only Gaian's protocol fee (e.g. $0.09 on a R$25 PIX) |
+| **Developer plans** | Free sandbox and low volume; paid tiers with higher limits, webhooks, dashboards and SLAs | Planned |
+| **Treasury / agent seats** | Per-workspace pricing for Fystack treasury mode and managed agent wallets with policy controls | Planned |
+| **Yield share** | A small performance fee on yield earned by idle balances in SunnyVault | Planned (on mainnet, once the vault supplies to Blend directly) |
+
+**Why it can work:** each payment Sunny routes is a Stellar transaction that costs a fraction of a cent and settles in ~5 s, so the margin lives in the fee, not in fighting network costs. Gaian carries the regulated local payout; Sunny owns the developer, agent and treasury experience on top.
+
+**Go-to-market:** (1) wallets and neobanks with Stellar USDC users in LatAm and SEA that want "pay any QR" without building it, (2) AI-agent builders who need their agents to pay the physical world safely, (3) remote-first companies paying people and suppliers in Brazil, Vietnam and the Philippines from a dollar treasury.
 
 ## What it is
 
