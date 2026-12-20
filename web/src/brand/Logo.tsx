@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** App mark: a bold "f" whose crossbar is a ruled notebook line ending in a coin (public/icon.svg). */
+/** App mark: a half sun rising over two lines (public/icon.svg). */
 export function LogoMark({ size = 36, className }: { size?: number; className?: string }) {
   return (
     <img src="/icon.svg" width={size} height={size} alt="" aria-hidden draggable={false}
@@ -8,7 +8,7 @@ export function LogoMark({ size = 36, className }: { size?: number; className?: 
   );
 }
 
-/** Wordmark: lowercase "sunny", the dot of the i is a bitcoin-orange coin. */
+/** Wordmark: the rising-sun mark + lowercase "sunny". */
 export function Wordmark({ className, light }: { className?: string; light?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2 select-none", className)}>

@@ -5,7 +5,7 @@ import type { SVGProps } from "react";
   1) Line icons (UI, tab bar, buttons): 24px grid, 1.75 stroke, round caps. Each one carries a small
      "notebook" detail (a rule, a stitch, a corner fold) so the set reads as ours, not generic.
   2) Clay illustrations (heroes, empty states, ≥ 56px): glossy SVG objects with a soft top-left light
-     and a tinted contact shadow. Bitcoin orange, dollar mint and rule blue only.
+     and a tinted contact shadow. Sun yellow, dollar mint and navy only.
 */
 
 type P = SVGProps<SVGSVGElement> & { size?: number };
@@ -17,7 +17,6 @@ const base = (size = 24, p: P) => ({
 export const IconHome = ({ size, ...p }: P) => (
   <svg {...base(size, p)}><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /></svg>
 );
-/** The tab: a notebook with a stitched spine and a ₿ tab */
 export const IconTab = ({ size, ...p }: P) => (
   <svg {...base(size, p)}>
     <rect x="5" y="3.5" width="13" height="17" rx="2" />
@@ -67,12 +66,6 @@ export const IconGavel = ({ size, ...p }: P) => (
 );
 export const IconChart = ({ size, ...p }: P) => (
   <svg {...base(size, p)}><path d="M4 19h16" /><path d="m5 15 4-4 3 2.5L18.5 7" /><path d="M15 7h3.5v3.5" /></svg>
-);
-export const IconBitcoin = ({ size, ...p }: P) => (
-  <svg {...base(size, p)}>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M10 7.5v9M12.5 7.5v1.2M12.5 15.3v1.2M9 8.7h4.2a1.8 1.8 0 0 1 0 3.6H9m0 0h4.7a1.9 1.9 0 0 1 0 3.8H9" />
-  </svg>
 );
 export const IconDollar = ({ size, ...p }: P) => (
   <svg {...base(size, p)}>
@@ -126,11 +119,9 @@ const clay = (name: string, alt: string) => ({ size = 96, className }: C) => (
     className={className} style={{ width: size, height: size, objectFit: "contain" }} />
 );
 
-export const ClayTab = clay("tab", "Tab");
-export const ClayCoin = clay("coin", "Bitcoin");
 export const ClayDollar = clay("dollar", "Dollar");
 export const ClayShield = clay("shield", "Guard");
-export const ClayPiggy = clay("piggy", "Savings");
 export const ClayShop = clay("shop", "Shop");
-export const ClayGavel = clay("gavel", "Collect");
-export const ClayChart = clay("chart", "Price");
+export const IconCode = ({ size, ...p }: P) => (
+  <svg {...base(size, p)}><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" /></svg>
+);

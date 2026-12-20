@@ -8,7 +8,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Sunny primary: 3D bitcoin-orange button with a 4px darker edge, ink label
+        // Sunny primary: 3D sun-yellow button with a 4px darker edge, ink label
         default: "press bg-sats text-[#1a0d00] border-b-4 border-sats-edge shadow-[var(--shadow-sats)] hover:brightness-105",
         ink: "bg-ink text-paper shadow-[0_6px_14px_rgba(var(--shadow-tint),.22)] hover:opacity-90 active:translate-y-px",
         dolar: "press bg-dolar text-white border-b-4 border-[#0c6b45] hover:brightness-105",

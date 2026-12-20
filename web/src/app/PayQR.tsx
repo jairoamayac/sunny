@@ -9,6 +9,7 @@ import { usdcBalance, getTestUsdc } from "@/lib/usdc";
 import { ClayShop, IconArrow, IconCheck } from "@/brand/icons";
 import { Card, Screen, Title } from "./kit";
 import { cn } from "@/lib/utils";
+import { record } from "@/lib/activity";
 
 const C = {
   en: { title: "Pay any QR", sub: "PIX, VietQR, QR Ph, Peru, Argentina, Colombia: paid in local currency from your dollars.", scan: "Scan", paste: "Paste the QR code text", samples: "Try a sample", quote: "See the price", pay: "Pay", balance: "Your dollars", get: "Get test USDC", getting: "Getting test USDC…", costs: "costs you", rate: "rate", fee: "fee", to: "to", expires: "Price held for", sign: "Signing in your wallet…", sent: "Sent on Stellar", status: "Status", done: "Paid", again: "Pay another", proof: "Proof on Stellar", connect: "Start the demo or connect a wallet first", low: "Not enough USDC for this payment", noCam: "Camera scanning isn't supported in this browser: paste the code instead" },
@@ -79,7 +80,9 @@ export function PayQR() {
       const res = await new S.Horizon.Server("https://horizon-testnet.stellar.org").submitTransaction(signed);
       setTx(res.hash); setPhase("tracking");
       for (let i = 0; i < 10; i++) { const v = await sunnyApi.confirm(p.paymentId, res.hash); if (v.verification !== "pending") break; await sleep(2500); }
-      for (let i = 0; i < 30; i++) { const s = await sunnyApi.status(p.paymentId); setStatus(s.status); if (s.final) break; await sleep(2500); }
+      let last = "";
+      for (let i = 0; i < 30; i++) { const s = await sunnyApi.status(p.paymentId); setStatus(s.status); last = s.status; if (s.final) break; await sleep(2500); }
+      record({ id: p.paymentId, amount: quote.pay.amount, currency: quote.pay.currency, country: quote.pay.country, usdc: Number(quote.cost.usdc), tx: res.hash, status: last || "processing", at: Date.now() });
       refresh();
     } catch (e) { toast.error(String((e as Error).message ?? e)); setPhase("quoted"); }
     finally { setBusy(false); }

@@ -1,208 +1,106 @@
-import { downloadProofOfSpend } from "@/lib/truway";
-import { usd } from "@/lib/utils";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useI18n, locale } from "@/lib/i18n";
-import { useSunny } from "@/lib/sunny";
 import { useWallet } from "@/lib/wallet";
-import { IDS, fmt, toUnits, v } from "@/lib/stellar";
-import { ClayCoin, ClayTab, ClayShield, ClayDollar, IconPay, IconCollect, IconBitcoin, IconDollar, IconDownload, IconGuard, IconCheck } from "@/brand/icons";
-import { GuidedDemo } from "./Demo";
-import { Card, Screen, MarginRing, MarginPill, Ledger, Sheet, Field, Chips } from "./kit";
+import { usdcBalance, getTestUsdc } from "@/lib/usdc";
+import { activity, FLAG, type Activity } from "@/lib/activity";
+import { EXPLORER } from "@/lib/stellar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { IconPay, IconDollar, IconRefresh } from "@/brand/icons";
+import { Screen, Card } from "./kit";
+import { useRates } from "./dev";
 import type { Tab } from "./App";
 
-const money = (n: number, l: string) => "$" + n.toLocaleString(locale(l as "es"), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const T = {
+  en: { hi: "Your dollars", sub: "USDC on Stellar · testnet", pay: "Pay a QR", get: "Get test USDC", getting: "Getting…", dev: "Build", worth: "Worth today", recent: "Recent payments", none: "No payments yet. Try a sample PIX on the Pay tab: it settles for real on Gaian's sandbox.", how: "How a payment works", steps: ["Scan any local QR", "Sunny quotes it in USDC (price held 2 min)", "Your wallet signs; Gaian pays the merchant in local money"] },
+  es: { hi: "Tus dólares", sub: "USDC en Stellar · testnet", pay: "Pagar un QR", get: "Pedir USDC de prueba", getting: "Pidiendo…", dev: "Construir", worth: "Equivale hoy a", recent: "Pagos recientes", none: "Aún no hay pagos. Prueba un PIX de ejemplo en Pagar: se liquida de verdad en el sandbox de Gaian.", how: "Cómo funciona un pago", steps: ["Escanea cualquier QR local", "Sunny lo cotiza en USDC (precio fijo 2 min)", "Tu wallet firma; Gaian le paga al comercio en moneda local"] },
+  pt: { hi: "Seus dólares", sub: "USDC na Stellar · testnet", pay: "Pagar um QR", get: "Pegar USDC de teste", getting: "Pegando…", dev: "Construir", worth: "Vale hoje", recent: "Pagamentos recentes", none: "Nenhum pagamento ainda. Teste um PIX de exemplo em Pagar: ele liquida de verdade no sandbox da Gaian.", how: "Como funciona um pagamento", steps: ["Escaneie qualquer QR local", "A Sunny cota em USDC (preço fixo por 2 min)", "Sua carteira assina; a Gaian paga o lojista em moeda local"] },
+} as const;
 
 export function Home({ go }: { go: (t: Tab) => void }) {
-  const { t, lang } = useI18n();
+  const { lang } = useI18n();
+  const c = T[lang as keyof typeof T] ?? T.en;
   const w = useWallet();
-  const f = useSunny();
-  const { s, M, hp } = f;
-  const [sheet, setSheet] = useState<null | "backing" | "repay" | "mandate">(null);
-  const hasPos = !!s.pos && s.pos.collateral > 0n;
-  const paid = (s.statement?.length ?? 0) > 0;
-  const [seen, setSeen] = useState(() => localStorage.getItem("sunny.receiptSeen") === w.address);
-  const dismiss = () => { localStorage.setItem("sunny.receiptSeen", w.address ?? ""); setSeen(true); };
-  const showDemo = !!w.address && (!paid || (w.kind === "demo" && !seen));
+  const rates = useRates();
+  const [bal, setBal] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [list, setList] = useState<Activity[]>(activity);
+  const refresh = () => { if (w.address) usdcBalance(w.address).then(setBal); };
+  useEffect(refresh, [w.address]);
+  useEffect(() => { const f = () => setList(activity()); addEventListener("sunny:activity", f); return () => removeEventListener("sunny:activity", f); }, []);
+  const L = locale(lang as "es");
+
+  async function topUp() {
+    if (!w.address || !w.sign) return;
+    setBusy(true);
+    try { await getTestUsdc(w.address, w.sign); refresh(); toast.success("+ USDC"); }
+    catch (e) { toast.error(String((e as Error).message ?? e)); } finally { setBusy(false); }
+  }
 
   return (
     <Screen>
-      <div className="flex items-center justify-between pt-1">
-        <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.03em]">{t("your_tab")}</h1>
-        </div>
-        <MarginPill hp={hp} />
-      </div>
-
-      {/* Guided demo until the first payment; then a one-time receipt for demo wallets */}
-      {showDemo && (
+      <div className="relative overflow-hidden rounded-[28px] p-5 text-hero-ink shadow-[var(--shadow-hero)]" style={{ background: "linear-gradient(150deg, var(--hero-from), var(--hero-to))" }}>
+        <div className="absolute -right-10 -top-14 size-48 rounded-full bg-sats/40 blur-3xl" />
+        <div className="absolute right-5 top-5 size-14 rounded-full bg-sats shadow-[0_0_40px_rgba(255,200,61,.6)]" aria-hidden />
         <div className="relative">
-          <GuidedDemo />
-          {paid && <button onClick={dismiss} className="absolute right-3 top-3 size-8 rounded-full bg-card/80 text-ink-soft">✕</button>}
-        </div>
-      )}
-
-      {/* Hero: how much you can pay */}
-      <div className="relative overflow-hidden rounded-[28px] p-5 text-hero-ink shadow-[var(--shadow-hero)]"
-        style={{ background: "linear-gradient(145deg, var(--hero-from), var(--hero-to))" }}>
-        <div className="absolute -right-6 -top-6 size-40 rounded-full bg-white/15 blur-2xl" />
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[14px] font-medium opacity-80">{t("available")}</p>
-            {f.loading ? <Skeleton className="h-12 w-40 bg-black/10 mt-1" /> : (
-              <p className={`num leading-[1.05] mt-1 ${f.room >= 1000 ? "text-[32px]" : "text-[40px]"}`}>{money(f.room, lang)}</p>
-            )}
+          <p className="text-[14px] opacity-80">{c.hi}</p>
+          {bal === null ? <Skeleton className="h-12 w-40 bg-white/10 mt-1" /> : (
+            <p className="num text-[42px] leading-[1.05] mt-1">${bal.toLocaleString(L, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+          )}
+          <div className="flex items-center gap-2 mt-1">
+            <p className="text-[12px] opacity-60 font-mono">{c.sub}</p>
+            <button onClick={refresh} aria-label="refresh" className="opacity-60 hover:opacity-100"><IconRefresh size={14} /></button>
           </div>
-          <div className="shrink-0 -mr-1"><MarginRing hp={hp} size={112} onDark hasBacking={hasPos} /></div>
-        </div>
-        <div className="relative mt-4 grid grid-cols-2 gap-2">
-          <div className="rounded-2xl bg-white/25 backdrop-blur px-3 py-2.5">
-            <p className="text-[12px] opacity-75">{t("backing")}</p>
-            <p className="num text-[17px]">{fmt(s.pos?.collateral, 5, locale(lang))} <span className="text-[12px] font-semibold opacity-70">tBTC</span></p>
-            <p className="text-[11px] opacity-70">≈ {money(f.collUsd, lang)}</p>
-          </div>
-          <div className="rounded-2xl bg-white/25 backdrop-blur px-3 py-2.5">
-            <p className="text-[12px] opacity-75">{t("debt")}</p>
-            <p className="num text-[17px]">{money(f.debt, lang)}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Quick actions */}
-      <div className="grid grid-cols-4 gap-2">
-        {([
-          ["quick_pay", <IconPay key="p" />, () => go("pay"), "bg-sats-tint text-sats-edge"],
-          ["quick_collect", <IconCollect key="c" />, () => go("collect"), "bg-sky text-renglon"],
-          ["quick_deposit", <IconBitcoin key="b" />, () => setSheet("backing"), "bg-butter text-sats-edge"],
-          ["quick_repay", <IconDollar key="d" />, () => setSheet("repay"), "bg-dolar-tint text-dolar"],
-        ] as const).map(([k, icon, onClick, tone]) => (
-          <button key={k} onClick={onClick} className="flex flex-col items-center gap-1.5 group">
-            <span className={`size-14 rounded-[20px] flex items-center justify-center ${tone} shadow-[var(--shadow-soft)] group-active:scale-95 transition-transform [&_svg]:size-6`}>{icon}</span>
-            <span className="text-[12.5px] font-semibold">{t(k)}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Mandate + guard summary */}
-      <div className="grid grid-cols-2 gap-3">
-        <button onClick={() => setSheet("mandate")} className="text-left">
-          <Card tone="lilac" className="h-full">
-            <IconGuard className="text-renglon" />
-            <p className="font-semibold mt-2">{t("mandate")}</p>
-            <p className="text-[13px] text-ink-soft">
-              {s.mandate ? `$${fmt(s.mandate.per_payment_cap, 0)} / $${fmt(s.mandate.daily_cap, 0)}` : "—"}
-            </p>
-          </Card>
-        </button>
-        <Card tone="sky">
-          <IconBitcoin className="text-sats-edge" />
-          <p className="font-semibold mt-2">{t("btc_price")}</p>
-          <p className="text-[13px] text-ink-soft">
-            {f.btcUsd ? money(f.btcUsd, lang).replace(/[.,]00$/, "") : "—"}
-          </p>
-        </Card>
-      </div>
-
-      {/* Statement */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[19px] font-semibold tracking-tight">{t("statement")}</h2>
-          {!!s.statement?.length && (
-            <div className="flex">
-              <Button variant="ghost" size="xs" onClick={() => csv(s.statement!)}><IconDownload />{t("export_csv")}</Button>
-              {/* Truway bridge: same lines in Truway's Proof of Spend format (lib/truway.ts) */}
-              <Button variant="ghost" size="xs" title="Proof of Spend · proof-of-spend/1"
-                onClick={() => downloadProofOfSpend(s.statement!, { tab: M.tab, user: w.address ?? "", currency: M.symbol })}>
-                <IconDownload />Truway
-              </Button>
+          {!!rates.length && !!bal && (
+            <div className="mt-4">
+              <p className="text-[11px] uppercase tracking-[0.14em] opacity-60 mb-1.5">{c.worth}</p>
+              <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1">
+                {rates.slice(0, 5).map((r) => (
+                  <span key={r.country} className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[12px]">
+                    {FLAG[r.country]} <span className="num">{(bal * r.perUsdc).toLocaleString(L, { maximumFractionDigits: 0 })}</span> {r.currency}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
         </div>
-        <Ledger lines={s.statement ?? []} empty={t("no_moves")} />
       </div>
 
-      <BackingSheet open={sheet === "backing"} onOpenChange={(o) => setSheet(o ? "backing" : null)} />
-      <RepaySheet open={sheet === "repay"} onOpenChange={(o) => setSheet(o ? "repay" : null)} />
-      <MandateSheet open={sheet === "mandate"} onOpenChange={(o) => setSheet(o ? "mandate" : null)} />
+      <div className="grid grid-cols-2 gap-3">
+        <button onClick={() => go("pay")} className="h-[92px] rounded-[24px] bg-sats text-ink p-4 text-left shadow-[0_4px_0_var(--sats-edge)] active:translate-y-[2px] active:shadow-none flex flex-col justify-between">
+          <IconPay size={24} /><span className="font-semibold text-[16px]">{c.pay}</span>
+        </button>
+        <button onClick={topUp} disabled={busy || !w.sign} className="h-[92px] rounded-[24px] bg-card shadow-[var(--shadow-soft)] p-4 text-left flex flex-col justify-between disabled:opacity-60">
+          <IconDollar size={24} className="text-dolar" /><span className="font-semibold text-[15px] leading-tight">{busy ? c.getting : c.get}</span>
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-[19px] font-semibold tracking-tight">{c.recent}</h2>
+        {!list.length ? <Card><p className="text-[14px] text-ink-soft">{c.none}</p></Card> : (
+          <Card className="!p-2">
+            {list.map((a) => (
+              <a key={a.id} href={`${EXPLORER}/tx/${a.tx}`} target="_blank" className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-paper-2">
+                <span className="size-10 rounded-full bg-paper-2 grid place-items-center text-[20px]">{FLAG[a.country] ?? "🏳️"}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-[15px]">{a.amount.toLocaleString(L)} {a.currency}</span>
+                  <span className="block text-[12px] text-ink-soft">{new Date(a.at).toLocaleString(L, { dateStyle: "short", timeStyle: "short" })} · {a.status}</span>
+                </span>
+                <span className="num text-[15px]">−${a.usdc.toFixed(2)}</span>
+              </a>
+            ))}
+          </Card>
+        )}
+      </div>
+
+      <Card tone="ink" className="!p-5">
+        <p className="font-semibold mb-3">{c.how}</p>
+        <ol className="space-y-2.5">
+          {c.steps.map((s, i) => (
+            <li key={i} className="flex gap-3 text-[14px]"><span className="size-6 shrink-0 rounded-full bg-sats text-ink grid place-items-center text-[12px] font-bold">{i + 1}</span><span className="opacity-90">{s}</span></li>
+          ))}
+        </ol>
+      </Card>
     </Screen>
-  );
-}
-
-function csv(rows: NonNullable<ReturnType<typeof useSunny>["s"]["statement"]>) {
-  const n = (x: bigint) => (Number(x) / 1e7).toFixed(7);
-  const body = ["date,payee,amount,fee,memo", ...rows.map((l) =>
-    [new Date(Number(l.timestamp) * 1000).toISOString(), l.payee, n(l.amount), n(l.fee), l.memo].join(","))].join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([body], { type: "text/csv" }));
-  a.download = "sunny-tab.csv";
-  a.click();
-}
-
-type SheetProps = { open: boolean; onOpenChange: (o: boolean) => void };
-
-export function BackingSheet({ open, onOpenChange }: SheetProps) {
-  const { t, lang } = useI18n();
-  const w = useWallet();
-  const { act, busy, M, s } = useSunny();
-  const [mode, setMode] = useState<"in" | "out">("in");
-  const [amt, setAmt] = useState("0.002");
-  const me = w.address ? v.addr(w.address) : null;
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t("backing_title")} description={t("in_wallet", { b: fmt(s.btcBal, 6, locale(lang)) })} art={<ClayCoin size={64} />}>
-      <Chips value={mode} onChange={setMode} options={[{ id: "in", label: t("deposit") }, { id: "out", label: t("withdraw") }]} />
-      <Field label={t("amount")} value={amt} onChange={setAmt} suffix="tBTC" inputMode="decimal" />
-      <div className="grid grid-cols-[auto_1fr] gap-2">
-        <Button variant="soft" disabled={busy || !me} onClick={() => act(t("get_tbtc"), IDS.tbtc, "faucet", [me!], "token")}>{t("get_tbtc")}</Button>
-        <Button disabled={busy || !me} onClick={async () => {
-          const ok = mode === "in"
-            ? await act(t("deposit"), M.tab, "deposit", [me!, v.i128(toUnits(amt))])
-            : await act(t("withdraw"), M.tab, "withdraw", [me!, v.i128(toUnits(amt))]);
-          if (ok) onOpenChange(false);
-        }}>{mode === "in" ? t("deposit") : t("withdraw")}</Button>
-      </div>
-    </Sheet>
-  );
-}
-
-export function RepaySheet({ open, onOpenChange }: SheetProps) {
-  const { t, lang } = useI18n();
-  const w = useWallet();
-  const { act, busy, M, s, debt } = useSunny();
-  const [amt, setAmt] = useState("10");
-  const me = w.address ? v.addr(w.address) : null;
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t("repay_title")}
-      description={`${t("debt")}: ${usd(debt, lang)} · ${M.symbol} ${fmt(s.usdBal, 2, locale(lang))}`} art={<ClayDollar size={64} />}>
-      <Field label={t("amount")} value={amt} onChange={setAmt} suffix={
-        <button className="rounded-full bg-paper-2 px-2.5 py-1 text-xs" onClick={() => setAmt(debt.toFixed(7))}>{t("all")}</button>
-      } inputMode="decimal" />
-      <div className="grid grid-cols-[auto_1fr] gap-2">
-        {M.faucet && <Button variant="soft" disabled={busy || !me} onClick={() => act(t("get_fusd"), M.stable, "faucet", [me!], "token")}>{t("get_fusd")}</Button>}
-        <Button variant="dolar" className={M.faucet ? "" : "col-span-2"} disabled={busy || !me} onClick={async () => {
-          if (await act(t("repay_btn"), M.tab, "repay", [me!, me!, v.i128(toUnits(amt))])) onOpenChange(false);
-        }}>{t("repay_btn")}</Button>
-      </div>
-    </Sheet>
-  );
-}
-
-export function MandateSheet({ open, onOpenChange }: SheetProps) {
-  const { t } = useI18n();
-  const w = useWallet();
-  const { act, busy, M, s } = useSunny();
-  const [cap, setCap] = useState(s.mandate ? String(Number(s.mandate.per_payment_cap) / 1e7) : "50");
-  const [day, setDay] = useState(s.mandate ? String(Number(s.mandate.daily_cap) / 1e7) : "100");
-  const me = w.address ? v.addr(w.address) : null;
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t("mandate")} art={<ClayShield size={64} />}>
-      <div className="grid grid-cols-2 gap-2">
-        <Field label={t("per_payment")} value={cap} onChange={setCap} suffix="$" inputMode="decimal" />
-        <Field label={t("per_day")} value={day} onChange={setDay} suffix="$" inputMode="decimal" />
-      </div>
-      <Button size="lg" className="w-full" disabled={busy || !me} onClick={async () => {
-        if (await act(t("save_mandate"), M.tab, "set_mandate", [me!, v.i128(toUnits(cap)), v.i128(toUnits(day))])) onOpenChange(false);
-      }}>{t("save_mandate")}</Button>
-    </Sheet>
   );
 }

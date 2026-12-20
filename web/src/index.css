@@ -8,7 +8,7 @@
   Sunny brand — "Cuaderno y sats"
   Paper     #FBF7EE  notebook paper (app background)
   Ink       #16161D  text, floating nav, dark tiles
-  Sats      #F7931A  bitcoin orange: primary action + collateral (edge #C66A00)
+  Sats      #F7931A  legacy name; now sun yellow #FFC83D (edge #C98E00)
   Dólar     #1FA971  the dollars you pay with; "ok" states (tint #D9F4E6)
   Renglón   #4D6BFE  notebook rule blue: links, focus, info (tint #E3E9FF)
   Margen    #E5484D  the red margin line of a notebook: danger / liquidation
@@ -205,3 +205,14 @@
 
 /* Sunny: Outfit for headings and numbers, like Truway */
 h1, h2, h3, .num { font-family: "Outfit", Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
+
+/* Landing motion */
+@keyframes sunny-marquee { to { transform: translateX(-50%); } }
+.marquee { animation: sunny-marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes sunny-pulse { 0%,100% { opacity: .85; transform: translate(-50%,0) scale(1); } 50% { opacity: 1; transform: translate(-50%,0) scale(1.06); } }
+.sun-pulse { animation: sunny-pulse 9s ease-in-out infinite; }
+@keyframes sunny-rise { from { opacity: 0; transform: translateY(60px) rotate(2deg); } to { opacity: 1; transform: none; } }
+.hero-phone { animation: sunny-rise 1s cubic-bezier(.2,.8,.2,1) both .2s; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .marquee, .sun-pulse, .hero-phone { animation: none; } }
