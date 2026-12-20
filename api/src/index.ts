@@ -12,6 +12,7 @@
  */
 import { gaian, type GaianEnv } from "./gaian";
 import { DOCS_HTML } from "./docs";
+import { OPENAPI } from "./openapi";
 
 interface Env extends GaianEnv {
   SUNNY: KVNamespace;
@@ -99,6 +100,7 @@ export default {
       // ---------- public
       if (url.pathname === "/" || url.pathname === "/docs")
         return new Response(DOCS_HTML, { headers: { "content-type": "text/html; charset=utf-8" } });
+      if (url.pathname === "/openapi.json") return json(OPENAPI, 200, origin);
       if (url.pathname === "/v1/health") return json({ ok: true, network: "stellar-testnet", payouts: "gaian-sandbox" }, 200, origin);
 
       if (req.method === "POST" && url.pathname === "/v1/sandbox/keys") {
