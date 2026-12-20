@@ -31,8 +31,19 @@ def docs():
 
 import os
 scene("title", 16.1); scene("payers", 13.1); mobile(); scene("agent", 25.2); scene("fystack", 16.7); docs(); scene("close", 13.8)
-open("parts.txt", "w").write("".join(f"file {p}\n" for p, _ in parts))
-run(["-f", "concat", "-i", "parts.txt", "-c", "copy", "v.mp4"])
+T = 0.4
+TR = ["slideleft"]
+moved = []
+for i, (p, d) in enumerate(parts):
+    o = f"z_{i}.mp4"; D = d + T
+    run(["-i", p, "-vf", f"tpad=stop_mode=clone:stop_duration={T+0.2},fps=30", "-t", str(D), *ENC, o])
+    moved.append((o, d))
+ins = sum([["-i", o] for o, _ in moved], [])
+fc, last, acc = [], "[0:v]", 0
+for i in range(1, len(moved)):
+    acc += moved[i-1][1]
+    fc.append(f"{last}[{i}:v]xfade=transition={TR[(i-1)%len(TR)]}:duration={T}:offset={acc - T/2:.3f}[x{i}]"); last = f"[x{i}]"
+run([*ins, "-filter_complex", ";".join(fc), "-map", last, "-t", "122", *ENC, "v.mp4"])
 run(["-i", "v.mp4", "-i", "vo.mp3", "-filter_complex", "[1:a]apad,afade=t=out:st=121.0:d=1[a];[0:v]fade=t=in:d=0.4,fade=t=out:st=121.5:d=0.5[v]",
      "-map", "[v]", "-map", "[a]", "-t", "122", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "sunny-demo.mp4"])
 print(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration,size", "-of", "csv=p=0", "sunny-demo.mp4"]).decode())
