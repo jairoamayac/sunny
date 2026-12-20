@@ -1,14 +1,16 @@
 <p align="center"><img src="web/public/icon.svg" width="72" alt="Sunny"></p>
 <h1 align="center">Sunny</h1>
-<p align="center"><b>Pay any local QR with dollars on Stellar.</b><br>
-REST API · TypeScript SDK · free sandbox · live web app</p>
+<p align="center"><b>Let people, AI agents and company treasuries pay any local QR with dollars on Stellar.</b><br>
+REST API · TypeScript SDK · MCP server for agents · Fystack MPC treasury · free sandbox · live web app</p>
+<p align="center"><a href="https://github.com/jairoamayac/sunny/actions/workflows/ci.yml"><img src="https://github.com/jairoamayac/sunny/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 <p align="center">
 <a href="https://sunny.jairoamayac.workers.dev">Live app</a> ·
 <a href="https://sunny-api.jairoamayac.workers.dev/docs">API docs</a> ·
 <a href="https://sunny-api.jairoamayac.workers.dev/openapi.json">OpenAPI 3.1</a> ·
 <a href="sdk">SDK</a> ·
 <a href="mcp">AI agents (MCP)</a> ·
-<a href="examples/pay-pix-sandbox.mjs">Example</a>
+<a href="examples/pay-pix-sandbox.mjs">Example</a> ·
+<a href="examples/pay-pix-fystack.mjs">Fystack treasury</a>
 </p>
 
 ![Sunny landing](brand/landing.png)
@@ -18,11 +20,24 @@ REST API · TypeScript SDK · free sandbox · live web app</p>
 Sunny turns a **USDC balance on Stellar** into payments on local QR rails: **PIX** (Brazil), **VietQR** (Vietnam), **QR Ph** (Philippines) and more. Your user scans a QR, Sunny quotes it in USDC, the user's wallet signs one Stellar transaction, and the merchant gets paid in local currency.
 
 - **For developers:** three API calls from scanned QR to paid merchant, with a typed SDK and a sandbox that settles for real on testnet.
-- **Non-custodial:** Sunny returns *unsigned* transactions. It never holds keys or funds.
-- **Three ways to pay:** from your users' wallets (live), from **AI agents** through an MCP server with spending limits (live), or from a company treasury in a **Fystack MPC wallet** (sandbox).
+- **Non-custodial:** the API hands back the *unsigned* Stellar transaction for the order. Sunny never holds keys or funds.
+- **Three ways to pay:** from your users' wallets (live), from **AI agents** through an MCP server with spending limits (live), or from a company treasury in a **Fystack MPC wallet** with approval policies (live in sandbox).
 - **Idle dollars earn:** balances wait in **SunnyVault**, a Soroban savings vault that tracks Blend's live USDC supply rate (~15.7 % on testnet today), and are pulled out just in time to pay.
 
 Built for the *Build Your Bridge* challenge **"Stellar Payments with Fystack & Gaian"**.
+
+## Why not call Gaian directly?
+
+Gaian does the hard part: it pays the merchant in local currency. Sunny is the layer a product team would otherwise build on top of it.
+
+| | Gaian API directly | Sunny |
+|---|---|---|
+| Auth | HMAC signing on your server | One Bearer key, free sandbox key in one call |
+| Client | Raw HTTP | Typed SDK with a one-line `payQr()` helper, OpenAPI 3.1 |
+| QR handling | You parse and route the EMV QR | Sunny parses it (amount, currency, static QRs) and quotes it in USDC |
+| Who can pay | Your users | Your users, **AI agents with spending limits**, and company treasuries on **Fystack MPC** |
+| Idle balances | Sit in the wallet | Earn in SunnyVault and are pulled out just in time to pay |
+| Custody | Your choice | None: Sunny never holds keys or funds |
 
 ## How it works
 
@@ -41,6 +56,14 @@ user wallet / Fystack MPC ──USDC + memo──▶ Stellar ──▶ Gaian dep
 | 3. Sign | your wallet | The payer signs and submits to Horizon |
 | 4. Confirm | `POST /v1/payments/:id/confirm` | Gaian verifies the deposit and pays the merchant |
 | 5. Track | `GET /v1/payments/:id` | `awaiting_payment → payment_received → processing → completed` |
+
+## How it uses Stellar
+
+- **USDC settlement.** Every payment is a Circle USDC transfer on Stellar to Gaian's deposit address, tagged with the order memo so Gaian matches it to the merchant payout. Settles in ~5 s for a fraction of a cent.
+- **Non-custodial signing, three signers.** The payer signs the order's transaction with their own wallet (Privy embedded wallet or Stellar Wallets Kit), the MCP server signs locally for AI agents, and treasuries sign through **Fystack MPC** under workspace policies.
+- **Soroban.** SunnyVault is an ERC-4626-style USDC vault (virtual-share offset, internal accounting, checked math, 6 tests). A keeper Worker reads Blend v2's USDC reserve on-chain and harvests its live supply rate into the vault.
+- **Soroban RPC + Horizon** for simulation, submission and status; the testnet DEX funds test wallets (XLM → USDC path payment).
+- **[Caatinga](https://caatinga.dev)** manages the Soroban workspace, deployments and generated bindings.
 
 ## Quickstart (sandbox)
 
@@ -84,7 +107,7 @@ from the vault ([tx](https://stellar.expert/explorer/testnet/tx/9be54278633c90cf
 | Partner | Used for | Status |
 |---|---|---|
 | **Gaian** | Quotes, orders and payouts on local QR rails (`/api/v2/quote`, `/orders`, `/verify`, `/exchange-rate`), sandbox KYC | Live in sandbox, end to end |
-| **Fystack** | MPC treasury wallet on Stellar: creation, USDC trustline opt-in, balances, withdrawals to Gaian with the order memo | Wallet funded; withdrawal waits on a workspace approval policy |
+| **Fystack** | MPC treasury wallet on Stellar: USDC trustline, balances, HMAC-signed withdrawals to Gaian with the order memo, workspace policy (auto-approve ≤ 50 USDC to Gaian, humans above) | Live in sandbox, end to end ([`examples/pay-pix-fystack.mjs`](examples/pay-pix-fystack.mjs)) |
 | **Stellar** | USDC (Circle testnet) settlement, Horizon, testnet DEX for test funds | Live |
 | **Blend v2** | Live USDC supply rate read on-chain; SunnyVault pays it on idle balances | Live (rate mirrored on testnet, see [mcp/README](mcp/README.md#sunnyvault-yield)) |
 | **Privy / Stellar Wallets Kit** | Email/Google embedded wallets and existing wallets in the app | Live |
@@ -98,7 +121,8 @@ Each payment went QR → quote → signed Stellar tx → Gaian order `completed`
 | Sunny API | [`89f37e6a…5c30`](https://stellar.expert/explorer/testnet/tx/89f37e6ac4c93fa37909f50deda05da55e818e1a3fa3e1056de8839c736f5c30) |
 | `@sunny/sdk` | [`1fc94fd8…07c7`](https://stellar.expert/explorer/testnet/tx/1fc94fd860936c0ffdc2de8cb460382d32c072d76f9779724283e8854c9207c7) |
 | Web app | [`b5033f86…263f`](https://stellar.expert/explorer/testnet/tx/b5033f86f43b7f33864102c02f7268e73f355494eed898150140aeea3bbc263f) |
-| Fystack MPC treasury | [`GBFOG2T6…26LY`](https://stellar.expert/explorer/testnet/account/GBFOG2T6BYQIN2MDU5BGF7FN5GEFHEVWIGWLCFS5UB4CUQJF4PVC26LY) |
+| Fystack MPC treasury (auto-approved by policy) | [`e5282203…5d74`](https://stellar.expert/explorer/testnet/tx/e5282203ba94c705546ed17f7aa59ec0ff3932f5903f62be822613deb0cf5d74) |
+| AI agent via MCP (topped up from SunnyVault) | [`8fe56b33…55b0`](https://stellar.expert/explorer/testnet/tx/8fe56b33479856924949c2b2b36dc55ff00543d9ee36db3ea45f93c6e9dd55b0) |
 
 ## The app
 
@@ -114,10 +138,12 @@ On a phone, Sunny is a full-screen wallet: USDC balance with local equivalents, 
 | `sdk/` | `@sunny/sdk`: typed client and `payQr()` helper, with a live sandbox test |
 | `mcp/` | `@sunny/mcp`: MCP server for AI agents (wallet, limits, pay QR, savings) |
 | `contracts/sunny_vault` | SunnyVault: ERC-4626-style USDC savings vault (Soroban, 6 tests) |
-| `examples/` | Node walkthrough against the live API |
+| `examples/` | Node walkthroughs against the live API: user wallet (`pay-pix-sandbox.mjs`) and Fystack treasury (`pay-pix-fystack.mjs`) |
 | `web/` | React 19 + Vite + Tailwind app and desktop landing (Cloudflare Worker) |
 | `relayer/` | Keeper Worker: harvests SunnyVault yield at Blend's live rate (`/vault`, `/harvest`) |
 | `contracts/` | Soroban workspace managed with [Caatinga](https://caatinga.dev) |
+
+> `contracts/` also holds contracts from an earlier prototype (`tab`, `credit_pool`, `margin_guard`, `test_token`). Sunny uses `sunny_vault`, `yield_feed` and `price_oracle`.
 
 ## Run it locally
 

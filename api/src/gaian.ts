@@ -22,7 +22,7 @@ export async function gaian<T = any>(env: GaianEnv, method: string, path: string
     method,
     headers: {
       "content-type": "application/json",
-      "user-agent": "yapa-hackathon/1.0",
+      "user-agent": "sunny/1.0",
       "X-Gaian-Key": env.GAIAN_KEY,
       "X-Gaian-Signature": sig,
       "X-Gaian-Timestamp": ts,
