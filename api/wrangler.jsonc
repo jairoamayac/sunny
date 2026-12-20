@@ -1,0 +1,8 @@
+{
+  "$schema": "../web/node_modules/wrangler/config-schema.json",
+  "name": "sunny-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "vars": { "APP_ORIGIN": "https://sunny.jairoamayac.workers.dev", "GAIAN_BASE": "https://sandbox.gaian.network" },
+  "kv_namespaces": [{ "binding": "SUNNY", "id": "970f7c82d0254a1f8fe3699cc056677f" }]
+}

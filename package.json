@@ -1,0 +1,23 @@
+{
+  "name": "sunny",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "doctor": "ctg doctor",
+    "build": "ctg build",
+    "test": "cargo test",
+    "deploy": "ctg deploy --network testnet --source sunny-admin",
+    "wire": "ctg wire --network testnet --source sunny-admin",
+    "status": "ctg status --network testnet",
+    "extend": "bash scripts/extend.sh",
+    "web": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "relayer": "bash scripts/relayer.sh",
+    "crash": "bash scripts/relayer.sh --crash 50"
+  },
+  "devDependencies": {
+    "@caatinga/cli": "3.14.0",
+    "@caatinga/core": "3.14.0"
+  }
+}

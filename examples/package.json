@@ -1,0 +1,1 @@
+{ "name": "sunny-examples", "private": true, "type": "module", "scripts": { "pay-pix": "node pay-pix-sandbox.mjs" }, "dependencies": { "@stellar/stellar-sdk": "^14" } }
