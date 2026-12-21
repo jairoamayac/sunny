@@ -18,6 +18,8 @@ REST API · TypeScript SDK · MCP server for agents · Fystack MPC treasury · f
 
 [![Watch the Sunny demo on YouTube](brand/video-poster.png)](https://youtu.be/yXp9-CkVsa8)
 
+> **AI agents can now pay real merchants' QR codes on Stellar, with spending limits.** One API for people, AI agents and Fystack MPC treasuries; Gaian pays the merchant in local currency in seconds.
+
 **[Watch on YouTube](https://youtu.be/yXp9-CkVsa8)**: a person, an AI agent and a Fystack treasury each pay a real PIX on Stellar testnet. (Also in the repo: [`video/sunny-demo.mp4`](video/sunny-demo.mp4).)
 
 ![Sunny landing](brand/landing.png)
