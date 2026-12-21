@@ -16,7 +16,7 @@
 */
 :root,
 [data-theme="cuaderno"] {
-  /* Sunny: Truway's navy + a sunrise yellow */
+  /* Sunny: navy + a sunrise yellow */
   --paper: #fffbf0;
   --paper-2: #fdf2d6;
   --ink: #0b1220;
@@ -203,7 +203,7 @@
   animation: float 5s ease-in-out infinite;
 }
 
-/* Sunny: Outfit for headings and numbers, like Truway */
+/* Sunny: Outfit for headings and numbers */
 h1, h2, h3, .num { font-family: "Outfit", Inter, system-ui, sans-serif; letter-spacing: -0.02em; }
 
 /* Landing motion */
